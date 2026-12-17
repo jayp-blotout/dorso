@@ -28,6 +28,16 @@ MIN_MACOS="13.0"
 SPARKLE_FEED_URL="https://raw.githubusercontent.com/jayp-blotout/dorso/main/appcast.xml"
 SPARKLE_PUBLIC_ED_KEY="p0rcgYAAPYWJ7KzX98n09mFGspJgvtqyo3HaJLKmhSs="
 
+# Command Line Tools only (no Xcode): the macOS 27 SDK implements SwiftUI's @State
+# as a macro whose plugin ships only with Xcode, so fall back to the 26.5 SDK.
+if [ -z "${SDKROOT:-}" ] && [[ "$(xcode-select -p 2>/dev/null)" == *CommandLineTools* ]]; then
+    CLT_SDK="/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk"
+    if [ -d "$CLT_SDK" ]; then
+        export SDKROOT="$CLT_SDK"
+        echo "Command Line Tools detected; building against $(basename "$CLT_SDK")"
+    fi
+fi
+
 # Check for App Store build flag
 APP_STORE_BUILD=false
 DEV_BUILD=false
@@ -97,28 +107,25 @@ echo ""
 if [ "$DEV_BUILD" = true ]; then
     HOST_ARCH="$(uname -m)"
     swift build -c "$BUILD_CONFIG" --arch "$HOST_ARCH" --product Dorso "${SWIFT_BUILD_FLAGS[@]}"
-    DEV_BINARY="$SCRIPT_DIR/.build/${HOST_ARCH}-apple-macosx/${BUILD_CONFIG}/Dorso"
+    DEV_BINARY="$(swift build -c "$BUILD_CONFIG" --arch "$HOST_ARCH" --show-bin-path)/Dorso"
     if [ ! -f "$DEV_BINARY" ]; then
         echo -e "${RED}Error: Expected SwiftPM binary not found at $DEV_BINARY${NC}"
         exit 1
     fi
     cp "$DEV_BINARY" "$MACOS_DIR/$APP_NAME"
 else
-    swift build -c release --arch arm64 --product Dorso "${SWIFT_BUILD_FLAGS[@]}"
-    swift build -c release --arch x86_64 --product Dorso "${SWIFT_BUILD_FLAGS[@]}"
-
-    ARM64_BINARY="$SCRIPT_DIR/.build/arm64-apple-macosx/release/Dorso"
-    X86_BINARY="$SCRIPT_DIR/.build/x86_64-apple-macosx/release/Dorso"
-
-    if [ ! -f "$ARM64_BINARY" ] || [ ! -f "$X86_BINARY" ]; then
-        echo -e "${RED}Error: Expected SwiftPM binaries not found.${NC}"
-        echo "  arm64: $ARM64_BINARY"
-        echo "  x86_64: $X86_BINARY"
-        exit 1
-    fi
-
-    cp "$ARM64_BINARY" "$MACOS_DIR/${APP_NAME}_arm64"
-    cp "$X86_BINARY" "$MACOS_DIR/${APP_NAME}_x86"
+    # Ask SwiftPM for each output path, and copy straight after each build: newer
+    # SwiftPM uses one Products folder for every arch, so the x86 build would
+    # overwrite the arm64 binary.
+    for ARCH in arm64 x86_64; do
+        swift build -c release --arch "$ARCH" --product Dorso "${SWIFT_BUILD_FLAGS[@]}"
+        ARCH_BINARY="$(swift build -c release --arch "$ARCH" --show-bin-path)/Dorso"
+        if [ ! -f "$ARCH_BINARY" ]; then
+            echo -e "${RED}Error: Expected SwiftPM binary not found at $ARCH_BINARY${NC}"
+            exit 1
+        fi
+        cp "$ARCH_BINARY" "$MACOS_DIR/${APP_NAME}_${ARCH/x86_64/x86}"
+    done
 
     # Create universal binary
     lipo -create -output "$MACOS_DIR/$APP_NAME" \
@@ -212,7 +219,8 @@ fi
 
 # Compile app icon
 # Priority: .icon file (Icon Composer) > .icns file > .iconset folder
-if [ -f "$SCRIPT_DIR/AppIcon.icon/icon.json" ]; then
+# actool ships only with Xcode; without it, use the prebuilt .icns.
+if [ -f "$SCRIPT_DIR/AppIcon.icon/icon.json" ] && xcrun --find actool >/dev/null 2>&1; then
     echo "Compiling Icon Composer icon..."
     xcrun actool "$SCRIPT_DIR/AppIcon.icon" \
         --compile "$RESOURCES_DIR" \

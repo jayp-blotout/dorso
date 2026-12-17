@@ -159,7 +159,9 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
 
     func refreshDesks() {
         guard isSetUp else { return }
-        let (desks, activeID) = desksProvider?() ?? ([], nil)
+        let menuDesks = desksProvider?() ?? (desks: [], activeID: nil)
+        let desks = menuDesks.desks
+        let activeID = menuDesks.activeID
         deskMenuItem.isHidden = desks.count < 2
 
         let submenu = NSMenu()

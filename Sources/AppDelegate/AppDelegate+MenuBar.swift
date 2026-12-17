@@ -28,7 +28,7 @@ extension AppDelegate {
             }
         }
         menuBarManager.desksProvider = { [weak self] in
-            self?.desksForMenu() ?? ([], nil)
+            self?.desksForMenu() ?? (desks: [], activeID: nil)
         }
         menuBarManager.onSelectDesk = { [weak self] id in
             Task { @MainActor in
