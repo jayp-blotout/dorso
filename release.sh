@@ -16,8 +16,20 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
 # Code signing identity
-DEVELOPER_ID="Developer ID Application: Thomas Johnell (KBF2YGT2KP)"
-NOTARY_PROFILE="notarytool-dorso"
+# Set these to your own Apple Developer ID and notarytool keychain profile, e.g.
+#   export DORSOPLUS_DEVELOPER_ID="Developer ID Application: Your Name (TEAMID)"
+#   export DORSOPLUS_NOTARY_PROFILE="notarytool-dorsoplus"
+DEVELOPER_ID="${DORSOPLUS_DEVELOPER_ID:-}"
+NOTARY_PROFILE="${DORSOPLUS_NOTARY_PROFILE:-}"
+if [ -z "$DEVELOPER_ID" ] || [ -z "$NOTARY_PROFILE" ]; then
+    echo -e "${RED}Error: set DORSOPLUS_DEVELOPER_ID and DORSOPLUS_NOTARY_PROFILE first${NC}"
+    echo "A direct-download release must be signed and notarized, or Gatekeeper blocks it."
+    exit 1
+fi
+
+# Where releases and the appcast live; also the Sparkle keychain account (see build.sh)
+REPO="jayp-blotout/dorso"
+SPARKLE_ACCOUNT="dorsoplus"
 
 # Check for required dependencies
 check_dependency() {
@@ -114,6 +126,8 @@ fi
 BUILD_SH_VERSION=$(grep '^VERSION=' build.sh | cut -d'"' -f2)
 BUILD_NUMBER=$(grep '^BUILD_NUMBER=' build.sh | cut -d'"' -f2)
 MIN_MACOS=$(grep '^MIN_MACOS=' build.sh | cut -d'"' -f2)
+APP_NAME=$(grep '^APP_NAME=' build.sh | cut -d'"' -f2)
+DISPLAY_NAME=$(grep '^DISPLAY_NAME=' build.sh | cut -d'"' -f2)
 if [ "$VERSION" != "$BUILD_SH_VERSION" ]; then
     echo -e "${RED}Error: release version $VERSION does not match build.sh VERSION=$BUILD_SH_VERSION${NC}"
     echo "Bump VERSION (and BUILD_NUMBER) in build.sh first."
@@ -132,12 +146,12 @@ if [ ! -x "$SPARKLE_BIN/sign_update" ]; then
 fi
 
 TAG="v$VERSION"
-ZIP_NAME="Dorso-$TAG.zip"
-DMG_NAME="Dorso-$TAG.dmg"
+ZIP_NAME="$APP_NAME-$TAG.zip"
+DMG_NAME="$APP_NAME-$TAG.dmg"
 
 echo ""
 echo -e "${CYAN}═══════════════════════════════════════${NC}"
-echo -e "${CYAN}  Dorso Release Script - $TAG${NC}"
+echo -e "${CYAN}  $DISPLAY_NAME Release Script - $TAG${NC}"
 echo -e "${CYAN}═══════════════════════════════════════${NC}"
 echo ""
 
@@ -173,18 +187,18 @@ echo -e "${GREEN}[2/8] Signing app with Developer ID...${NC}"
 
 # Sign Sparkle's nested components first (inside-out order), per Sparkle's
 # distribution docs. All need hardened runtime for notarization.
-SPARKLE_FW="build/Dorso.app/Contents/Frameworks/Sparkle.framework"
+SPARKLE_FW="build/$APP_NAME.app/Contents/Frameworks/Sparkle.framework"
 codesign --force --options runtime --sign "$DEVELOPER_ID" --timestamp "$SPARKLE_FW/Versions/B/XPCServices/Installer.xpc"
 codesign --force --options runtime --preserve-metadata=entitlements --sign "$DEVELOPER_ID" --timestamp "$SPARKLE_FW/Versions/B/XPCServices/Downloader.xpc"
 codesign --force --options runtime --sign "$DEVELOPER_ID" --timestamp "$SPARKLE_FW/Versions/B/Autoupdate"
 codesign --force --options runtime --sign "$DEVELOPER_ID" --timestamp "$SPARKLE_FW/Versions/B/Updater.app"
 codesign --force --options runtime --sign "$DEVELOPER_ID" --timestamp "$SPARKLE_FW"
 
-codesign --force --options runtime --entitlements "build/Dorso.entitlements" --sign "$DEVELOPER_ID" --timestamp "build/Dorso.app"
+codesign --force --options runtime --entitlements "build/Dorso.entitlements" --sign "$DEVELOPER_ID" --timestamp "build/$APP_NAME.app"
 
 # Verify signature
 echo "Verifying signature..."
-codesign --verify --deep --strict "build/Dorso.app"
+codesign --verify --deep --strict "build/$APP_NAME.app"
 echo -e "${GREEN}Signature verified${NC}"
 
 # Step 3: Create ZIP for notarization
@@ -192,7 +206,7 @@ echo -e "${GREEN}Signature verified${NC}"
 # break the code signature
 echo -e "${GREEN}[3/8] Creating ZIP for notarization...${NC}"
 rm -f "build/$ZIP_NAME"
-ditto -c -k --keepParent build/Dorso.app "build/$ZIP_NAME"
+ditto -c -k --keepParent build/$APP_NAME.app "build/$ZIP_NAME"
 
 # Step 4: Submit for notarization
 echo -e "${GREEN}[4/8] Submitting for notarization (this may take a few minutes)...${NC}"
@@ -200,30 +214,30 @@ xcrun notarytool submit "build/$ZIP_NAME" --keychain-profile "$NOTARY_PROFILE" -
 
 # Step 5: Staple the notarization ticket
 echo -e "${GREEN}[5/8] Stapling notarization ticket...${NC}"
-xcrun stapler staple "build/Dorso.app"
+xcrun stapler staple "build/$APP_NAME.app"
 
 # Recreate ZIP with stapled app
 rm -f "build/$ZIP_NAME"
-ditto -c -k --keepParent build/Dorso.app "build/$ZIP_NAME"
+ditto -c -k --keepParent build/$APP_NAME.app "build/$ZIP_NAME"
 
 # Step 6: Create DMG (with notarized app)
 echo -e "${GREEN}[6/8] Creating DMG...${NC}"
-hdiutil detach /Volumes/Dorso 2>/dev/null || true
+hdiutil detach /Volumes/"$DISPLAY_NAME" 2>/dev/null || true
 rm -f "build/$DMG_NAME"
 
 create-dmg \
-    --volname "Dorso" \
-    --volicon "build/Dorso.app/Contents/Resources/AppIcon.icns" \
+    --volname "$DISPLAY_NAME" \
+    --volicon "build/$APP_NAME.app/Contents/Resources/AppIcon.icns" \
     --background "assets/dmg-background.png" \
     --window-pos 200 120 \
     --window-size 654 444 \
     --icon-size 140 \
     --text-size 12 \
-    --icon "Dorso.app" 197 195 \
-    --hide-extension "Dorso.app" \
+    --icon "$APP_NAME.app" 197 195 \
+    --hide-extension "$APP_NAME.app" \
     --app-drop-link 473 195 \
     "build/$DMG_NAME" \
-    build/Dorso.app
+    build/$APP_NAME.app
 
 # Sign and notarize the DMG too
 echo "Signing DMG..."
@@ -240,7 +254,7 @@ echo -e "${GREEN}[7/8] Creating git tag and GitHub release...${NC}"
 git tag "$TAG"
 git push origin "$TAG"
 
-RELEASE_NOTES="## Dorso $TAG
+RELEASE_NOTES="## $DISPLAY_NAME $TAG
 
 A macOS app that blurs your screen when you slouch.
 
@@ -256,7 +270,7 @@ A macOS app that blurs your screen when you slouch.
 ### Installation
 
 1. Download the \`.dmg\` or \`.zip\`
-2. Drag \`Dorso.app\` to Applications
+2. Drag \`$APP_NAME.app\` to Applications
 3. Launch normally - no Gatekeeper warning!
 4. Grant camera permission, then complete calibration
 
@@ -268,16 +282,16 @@ if [ "$SKIP_GH_RELEASE" = "true" ]; then
     echo ""
     echo "To create the release manually, run:"
     echo -e "${CYAN}gh auth login${NC}"
-    echo -e "${CYAN}gh release create $TAG build/$ZIP_NAME build/$DMG_NAME --title \"Dorso $TAG\"${NC}"
+    echo -e "${CYAN}gh release create -R $REPO $TAG build/$ZIP_NAME build/$DMG_NAME --title \"$DISPLAY_NAME $TAG\"${NC}"
 else
     # Delete existing release if present
-    gh release delete "$TAG" --yes 2>/dev/null || true
+    gh release delete -R "$REPO" "$TAG" --yes 2>/dev/null || true
 
     # Create release
-    gh release create "$TAG" \
+    gh release create -R "$REPO" "$TAG" \
         "build/$ZIP_NAME" \
         "build/$DMG_NAME" \
-        --title "Dorso $TAG" \
+        --title "$DISPLAY_NAME $TAG" \
         --notes "$RELEASE_NOTES"
 
     echo -e "${GREEN}Release created!${NC}"
@@ -286,10 +300,10 @@ fi
 # Step 8: Update the Sparkle appcast so existing installs see this release.
 # The EdDSA signature must be of the exact ZIP uploaded to GitHub.
 echo -e "${GREEN}[8/8] Updating appcast...${NC}"
-SIGN_ATTRS=$("$SPARKLE_BIN/sign_update" "build/$ZIP_NAME")
+SIGN_ATTRS=$("$SPARKLE_BIN/sign_update" --account "$SPARKLE_ACCOUNT" "build/$ZIP_NAME")
 PUB_DATE=$(LC_ALL=C date "+%a, %d %b %Y %H:%M:%S %z")
-DOWNLOAD_URL="https://github.com/tldev/dorso/releases/download/$TAG/$ZIP_NAME"
-RELEASE_URL="https://github.com/tldev/dorso/releases/tag/$TAG"
+DOWNLOAD_URL="https://github.com/$REPO/releases/download/$TAG/$ZIP_NAME"
+RELEASE_URL="https://github.com/$REPO/releases/tag/$TAG"
 
 # Drop any existing appcast item for this tag (re-release), then insert the
 # new item below the marker comment
@@ -342,4 +356,4 @@ echo ""
 echo "Files:"
 ls -lh "build/$ZIP_NAME" "build/$DMG_NAME" 2>/dev/null
 echo ""
-echo -e "Release URL: ${CYAN}https://github.com/tldev/dorso/releases/tag/$TAG${NC}"
+echo -e "Release URL: ${CYAN}https://github.com/$REPO/releases/tag/$TAG${NC}"

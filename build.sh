@@ -12,16 +12,21 @@
 set -e
 
 # Configuration
-APP_NAME="Dorso"
-BUNDLE_ID="com.thelazydeveloper.posturr"
+# Dorso+ is a fork of Dorso (https://github.com/tldev/dorso).
+# APP_NAME is the bundle/executable file name; DISPLAY_NAME is what users see.
+APP_NAME="DorsoPlus"
+DISPLAY_NAME="Dorso+"
+BUNDLE_ID="com.jayp.dorsoplus"
 VERSION="1.18.0"
 BUILD_NUMBER="21"
 MIN_MACOS="13.0"
 
 # Sparkle auto-update (direct-distribution builds only; App Store builds
 # exclude Sparkle entirely and rely on the App Store for updates)
-SPARKLE_FEED_URL="https://raw.githubusercontent.com/tldev/dorso/main/appcast.xml"
-SPARKLE_PUBLIC_ED_KEY="DGZFLiX7GOAurNDYQQQaoR4Hb4csYScDIIiui74ZvLY="
+# Own feed and key: pointing at upstream would offer to replace Dorso+ with Dorso.
+# The private half lives in the login keychain under account "dorsoplus".
+SPARKLE_FEED_URL="https://raw.githubusercontent.com/jayp-blotout/dorso/main/appcast.xml"
+SPARKLE_PUBLIC_ED_KEY="p0rcgYAAPYWJ7KzX98n09mFGspJgvtqyo3HaJLKmhSs="
 
 # Check for App Store build flag
 APP_STORE_BUILD=false
@@ -151,9 +156,9 @@ cat > "$CONTENTS/Info.plist" << EOF
     <key>CFBundleIdentifier</key>
     <string>$BUNDLE_ID</string>
     <key>CFBundleName</key>
-    <string>$APP_NAME</string>
+    <string>$DISPLAY_NAME</string>
     <key>CFBundleDisplayName</key>
-    <string>$APP_NAME</string>
+    <string>$DISPLAY_NAME</string>
     <key>CFBundleVersion</key>
     <string>$BUILD_NUMBER</string>
     <key>CFBundleShortVersionString</key>

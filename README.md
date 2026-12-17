@@ -1,4 +1,7 @@
-# [Dorso](https://dorso.app/)
+# Dorso+
+
+> **Dorso+** is a fork of [Dorso](https://github.com/tldev/dorso) by Thomas Johnell, released under the MIT License. It installs alongside the original (separate bundle ID, settings and update feed).
+
 
 **A macOS app that blurs your screen when you slouch.**
 
