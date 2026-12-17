@@ -84,7 +84,25 @@ extension TrackingFeature {
     }
 
     private func awayStateChanged(_ state: inout State, _ isAway: Bool) -> Effect<Action> {
-        guard state.effectiveAppState == .monitoring, !state.isMarketingMode else { return .none }
+        guard !state.isMarketingMode else { return .none }
+
+        // Back at the desk after the camera was switched off: restart like an unlock.
+        if !isAway, state.appState == .paused(.away) {
+            state.appState = PostureEngine.stateWhenReturningFromAway(
+                isOnBattery: state.isOnBattery,
+                pauseOnBatteryEnabled: state.pauseOnBatteryEnabled
+            )
+            return state.appState == .monitoring ? perform(.startMonitoring, .syncUI) : perform(.syncUI)
+        }
+
+        guard state.effectiveAppState == .monitoring else { return .none }
+
+        // Nobody in view of the camera: switch it off until the keyboard or trackpad is used.
+        // The pause itself carries "away"; leaving monitoring clears the session state.
+        if isAway, state.activeSource == .camera {
+            state.appState = .paused(.away)
+            return perform(.syncUI, .updateBlur)
+        }
 
         let result = PostureEngine.processAwayChange(
             isAway: isAway,

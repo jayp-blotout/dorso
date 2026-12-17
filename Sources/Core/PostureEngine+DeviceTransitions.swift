@@ -29,6 +29,12 @@ extension PostureEngine {
         return PowerSourceTransitionResult(newState: .monitoring, shouldRestartMonitoring: true)
     }
 
+    /// Where tracking resumes when someone comes back to the desk: monitoring,
+    /// or the battery pause if that applies now (unplugged while away).
+    static func stateWhenReturningFromAway(isOnBattery: Bool, pauseOnBatteryEnabled: Bool) -> AppState {
+        pauseOnBatteryEnabled && isOnBattery ? .paused(.onBattery) : .monitoring
+    }
+
     /// Determine state impact when the pause-on-battery setting changes.
     static func stateWhenPauseOnBatterySettingChanges(
         currentState: AppState,

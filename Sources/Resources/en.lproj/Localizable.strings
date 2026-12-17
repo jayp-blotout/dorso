@@ -41,6 +41,7 @@
 "status.pausedScreenLocked" = "Status: Paused (screen locked)";
 "status.pausedPutInAirPods" = "Status: Paused (put in AirPods)";
 "status.pausedOnBattery" = "Status: Paused (on battery)";
+"status.pausedAway" = "Status: Away (camera off)";
 "status.pausedUntil" = "Status: Paused (until %@)";
 
 // MARK: - Menu Bar Icon Accessibility (Models.swift)

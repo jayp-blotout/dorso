@@ -39,6 +39,13 @@ extension AppDelegate {
         }
         screenLockObserver.startObserving()
 
+        // Keyboard or trackpad use ends the away pause
+        userActivityObserver.onActivity = { [weak self] in
+            Task { @MainActor in
+                await self?.handleAwayStateChange(false)
+            }
+        }
+
         // AC/battery power source
         powerSourceObserver.onPowerSourceChanged = { [weak self] isOnBattery in
             Task { @MainActor in

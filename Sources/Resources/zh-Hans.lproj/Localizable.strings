@@ -41,6 +41,7 @@
 "status.pausedScreenLocked" = "状态：已暂停（屏幕已锁定）";
 "status.pausedPutInAirPods" = "状态：已暂停（请佩戴 AirPods）";
 "status.pausedOnBattery" = "状态：已暂停（电池供电）";
+"status.pausedAway" = "状态：离开（摄像头已关闭）";
 "status.pausedUntil" = "状态：已暂停（至 %@）";
 
 // MARK: - Menu Bar Icon Accessibility (Models.swift)

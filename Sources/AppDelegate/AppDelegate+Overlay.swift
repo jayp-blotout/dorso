@@ -93,9 +93,12 @@ extension AppDelegate {
     /// starts the animation if either has somewhere to go. Cheap when nothing
     /// changed, so every store transition calls it.
     func updateBlur() {
-        // Only an active session warns; a paused or disabled app shows nothing.
-        let isActive = trackingStore.withState { $0.effectiveAppState.isActive }
-        let privacyBlur: Double = isActive && isCurrentlyAway ? 1 : 0
+        // Only an active session warns; a paused or disabled app shows nothing,
+        // except the away pause, which can hide the screen while nobody is there.
+        let appState = trackingStore.withState { $0.effectiveAppState }
+        let isActive = appState.isActive
+        let isAwayPause = appState == .paused(.away)
+        let privacyBlur: Double = blurWhenAway && (isAwayPause || (isActive && isCurrentlyAway)) ? 1 : 0
         let postureIntensity = isActive ? Double(postureWarningIntensity) : 0
 
         switch activeWarningMode {
@@ -111,7 +114,7 @@ extension AppDelegate {
         }
 
         startOverlayAnimationIfNeeded()
-        updateCoaching(isActive: isActive)
+        updateCoaching(isActive: isActive, isAwayPause: isAwayPause)
     }
 
     /// Faint blur is the worst kind for the eyes: readable enough to keep working,
@@ -124,17 +127,17 @@ extension AppDelegate {
     }
 
     /// Shows what is wrong while slouching, "that's it" once fixed, and a note while away.
-    private func updateCoaching(isActive: Bool) {
+    private func updateCoaching(isActive: Bool, isAwayPause: Bool) {
         // No overlay windows means no overlay UI (e.g. headless tests).
         guard !windows.isEmpty else { return }
         let (isSlouching, issue) = trackingStore.withState {
             ($0.monitoringState.isCurrentlySlouching, $0.monitoringState.currentIssue)
         }
         let message: CoachingMessage?
-        if !isActive {
+        if isAwayPause {
+            message = blurWhenAway ? .away : nil
+        } else if !isActive {
             message = nil
-        } else if isCurrentlyAway, blurWhenAway {
-            message = .away
         } else if isSlouching, let issue, activeWarningMode != .none {
             message = .issue(issue)
         } else if case .issue = coachingHUD.message {

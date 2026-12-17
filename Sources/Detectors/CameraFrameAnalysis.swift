@@ -11,18 +11,15 @@ enum CameraFrameAnalysis {
     /// Below this, Vision's joint guesses are too unreliable to measure from.
     static let jointConfidence: Float = 0.3
 
-    /// Fastest the detector ever samples (while slouching). A camera left at its
-    /// native ~30 fps captures and converts frames that are then thrown away.
-    static let maxSamplingFrameRate: Double = 10
-
     /// Asks the camera to deliver no more frames than the detector can use.
     /// Low light may still slow it further, which keeps exposure working.
-    static func capFrameRate(of device: AVCaptureDevice) {
+    /// A camera left at its native ~30 fps captures and converts frames sampling then discards.
+    static func capFrameRate(of device: AVCaptureDevice, maxRate: Double) {
         // Some cameras list fixed rates (30-30, 15-15) rather than one span, so take
         // the lowest rate any range allows that still reaches the sampling rate.
         let rate = device.activeFormat.videoSupportedFrameRateRanges
-            .filter { $0.maxFrameRate >= maxSamplingFrameRate }
-            .map { max(maxSamplingFrameRate, $0.minFrameRate) }
+            .filter { $0.maxFrameRate >= maxRate }
+            .map { max(maxRate, $0.minFrameRate) }
             .min()
         guard let rate else { return }
         do {

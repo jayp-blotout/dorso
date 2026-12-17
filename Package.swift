@@ -55,7 +55,10 @@ let package = Package(
         // Swift Testing suite for Dorso+ logic (runs with the Command Line Tools alone)
         .testTarget(
             name: "DorsoPlusTests",
-            dependencies: ["DorsoCore"],
+            dependencies: [
+                "DorsoCore",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ],
             path: "PlusTests"
         ),
     ]

@@ -23,6 +23,9 @@ extension AppDelegate {
         if oldTrackingState.selectedCameraID != newTrackingState.selectedCameraID {
             cameraDetector.selectedCameraID = newTrackingState.selectedCameraID
         }
+        if oldTrackingState.isOnBattery != newTrackingState.isOnBattery {
+            cameraDetector.setBatterySaver(newTrackingState.isOnBattery)
+        }
         if applyStateTransition, oldTrackingState.effectiveAppState != newTrackingState.effectiveAppState {
             handleStateTransition(from: oldTrackingState.effectiveAppState, to: newTrackingState.effectiveAppState)
         } else if oldTrackingState.activeSource != newTrackingState.activeSource {
@@ -41,8 +44,10 @@ extension AppDelegate {
             .info, log: log, "State transition: %{public}@ -> %{public}@", String(describing: oldState),
             String(describing: newState))
         syncDetectorToState()
+        syncUserActivityWatchToState(newState)
         if !newState.isActive {
-            clearBlur()
+            // Going away keeps the blur and eases it to the privacy level instead.
+            if newState != .paused(.away) { clearBlur() }
             warningOverlayManager.reset(to: 0)
         }
         if newState == .monitoring {
@@ -102,6 +107,16 @@ extension AppDelegate {
             // Always call stop() so in-flight starts are cancelled even if
             // the detector has not yet flipped isActive=true.
             activeDetector.stop()
+        }
+    }
+
+    /// The keyboard/trackpad watch runs exactly while the away pause holds,
+    /// whatever ended it (back at the desk, disabled, a timed pause...).
+    func syncUserActivityWatchToState(_ state: AppState) {
+        if state == .paused(.away) {
+            userActivityObserver.startWatching()
+        } else {
+            userActivityObserver.stopWatching()
         }
     }
 

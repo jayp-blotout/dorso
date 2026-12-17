@@ -131,14 +131,11 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
 
     // Settings
     var useCompatibilityMode = false
+    /// Only whether the screen blurs while away; the camera switches off either way.
     var blurWhenAway = false {
         didSet {
             cameraDetector.blurWhenAway = blurWhenAway
-            if !blurWhenAway {
-                Task { @MainActor in
-                    await self.handleAwayStateChange(false)
-                }
-            }
+            updateBlur()
         }
     }
     var showInDock = false
@@ -160,6 +157,8 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
     let cameraObserver = CameraObserver()
     let screenLockObserver = ScreenLockObserver()
     let powerSourceObserver = PowerSourceObserver()
+    /// Watches for the keyboard or trackpad during the away pause.
+    let userActivityObserver = UserActivityObserver()
     let hotkeyManager = HotkeyManager(id: 1)
     let recalibrateHotkeyManager = HotkeyManager(id: 2)
 

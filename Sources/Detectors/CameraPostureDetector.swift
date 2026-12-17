@@ -101,8 +101,7 @@ class CameraPostureDetector: NSObject, PostureDetector {
 
     private var currentNoseY: CGFloat = 0.5
     private var currentFaceWidth: CGFloat = 0.0
-    private var noseYHistory: [CGFloat] = []
-    private let smoothingWindow = 5
+    private var noseYAverage = MovingAverage(window: 5)
     private var isCurrentlySlouching = false
     /// Latest frame's measurements, kept on the main thread for calibration reads.
     private var latestCalibrationSample: CameraCalibrationSample?
@@ -120,28 +119,37 @@ class CameraPostureDetector: NSObject, PostureDetector {
     private var lastFrameTime: TimeInterval = -.infinity
     /// Sampling interval while posture is moving; set from the detection mode.
     var baseFrameInterval: TimeInterval = 0.25
-    /// Fastest sampling: calibrating, or confirming a slouch and its recovery.
-    static let activeFrameInterval: TimeInterval = 0.1
-    /// Sampling once posture has sat well inside its limits for `settleTime`.
-    static let idleFrameInterval: TimeInterval = 0.5
-    static let settleTime: TimeInterval = 3
-    /// Sampling while nobody is in front of the camera.
-    static let awayFrameInterval: TimeInterval = 1
+    /// Set on the capture queue; see `setBatterySaver`.
+    private var batterySaver = false
+    /// The camera in use, so its frame rate can be re-capped when the power source changes.
+    private var activeDevice: AVCaptureDevice?
 
-    /// Posture changes over seconds, so steady good posture is sampled slowly;
-    /// any drift toward a limit switches straight back to full speed.
     private func frameInterval(at time: TimeInterval) -> TimeInterval {
-        if isAway { return Self.awayFrameInterval }
-        if !isMonitoring || isCurrentlySlouching { return Self.activeFrameInterval }
-        if let since = stableSince, time - since >= Self.settleTime {
-            return max(baseFrameInterval, Self.idleFrameInterval)
+        SamplingPolicy.interval(
+            base: baseFrameInterval,
+            onBattery: batterySaver,
+            isAway: isAway,
+            needsFullSpeed: !isMonitoring || isCurrentlySlouching,
+            stableFor: stableSince.map { time - $0 }
+        )
+    }
+
+    /// Halves sampling and the camera's frame rate on battery; full speed on power.
+    func setBatterySaver(_ enabled: Bool) {
+        captureQueue.async { self.batterySaver = enabled }
+        sessionQueue.async {
+            guard let device = self.activeDevice else { return }
+            CameraFrameAnalysis.capFrameRate(of: device, maxRate: SamplingPolicy.cameraFrameRate(onBattery: enabled))
         }
-        return baseFrameInterval
     }
 
     // MARK: - Away Detection
 
+    /// Kept for settings compatibility; away is reported either way, since the
+    /// camera switches off while away whether or not the screen blurs.
     var blurWhenAway: Bool = false
+    /// Seconds since the last keyboard/trackpad input; replaceable for tests.
+    var secondsSinceLastInput: () -> TimeInterval = UserActivityObserver.systemSecondsSinceLastInput
     /// Seconds with nobody in view before counting as away.
     static let awayDelay: TimeInterval = 3
     private var noPersonSince: TimeInterval?
@@ -341,7 +349,7 @@ class CameraPostureDetector: NSObject, PostureDetector {
         self.deadZone = deadZone
         self.isMonitoring = true
         self.isCurrentlySlouching = false
-        self.noseYHistory.removeAll()
+        self.noseYAverage.reset()
         self.isAway = false
 
         let skeleton = cameraCalibration.skeleton
@@ -421,7 +429,8 @@ extension CameraPostureDetector {
 
         selectedCameraID = selectedCamera.uniqueID
         session.addInput(input)
-        CameraFrameAnalysis.capFrameRate(of: selectedCamera)
+        activeDevice = selectedCamera
+        capFrameRateForPower(selectedCamera)
 
         videoOutput = AVCaptureVideoDataOutput()
         videoOutput?.alwaysDiscardsLateVideoFrames = true
@@ -513,7 +522,8 @@ extension CameraPostureDetector {
 
             self.selectedCameraID = cameraID
             session.addInput(input)
-            CameraFrameAnalysis.capFrameRate(of: camera)
+            self.activeDevice = camera
+            self.capFrameRateForPower(camera)
 
             session.commitConfiguration()
 
@@ -523,6 +533,13 @@ extension CameraPostureDetector {
 
             os_log(.info, log: log, "Switched to camera: %{public}@", camera.localizedName)
         }
+    }
+
+    /// The capture queue owns `batterySaver`; reading it here is a one-off at
+    /// camera setup, and setBatterySaver re-caps afterwards if it changes.
+    private func capFrameRateForPower(_ device: AVCaptureDevice) {
+        let onBattery = captureQueue.sync { batterySaver }
+        CameraFrameAnalysis.capFrameRate(of: device, maxRate: SamplingPolicy.cameraFrameRate(onBattery: onBattery))
     }
 
     // MARK: - Frame Processing
@@ -554,7 +571,7 @@ extension CameraPostureDetector {
             return
         }
         noPersonSince = nil
-        if blurWhenAway, isAway {
+        if isAway {
             isAway = false
             onAwayStateChange?(false)
         }
@@ -600,7 +617,11 @@ extension CameraPostureDetector {
     /// Away is time-based so it takes the same time at any sampling rate.
     private func handleNoPerson(at time: TimeInterval) {
         stableSince = nil
-        guard blurWhenAway else { return }
+        // Typing means someone is here, even out of the camera's view.
+        guard secondsSinceLastInput() >= Self.awayDelay else {
+            noPersonSince = nil
+            return
+        }
         let since = noPersonSince ?? time
         noPersonSince = since
         if time - since >= Self.awayDelay, !isAway {
@@ -611,21 +632,13 @@ extension CameraPostureDetector {
 
     // MARK: - Nose-Height Evaluation (calibrations without a skeleton)
 
-    private func smoothNoseY(_ rawY: CGFloat) -> CGFloat {
-        noseYHistory.append(rawY)
-        if noseYHistory.count > smoothingWindow {
-            noseYHistory.removeFirst()
-        }
-        return noseYHistory.reduce(0, +) / CGFloat(noseYHistory.count)
-    }
-
     private func legacyReading(
         currentY: CGFloat,
         currentFaceWidth: CGFloat,
         calibration: CameraCalibrationData
     ) -> PostureReading {
         let reading = CameraFrameAnalysis.noseHeightReading(
-            smoothedY: smoothNoseY(currentY),
+            smoothedY: CGFloat(noseYAverage.add(Double(currentY))),
             faceWidth: currentFaceWidth,
             calibration: calibration,
             deadZone: deadZone,

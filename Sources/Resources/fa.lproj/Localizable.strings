@@ -41,6 +41,7 @@
 "status.pausedScreenLocked" = "وضعیت: توقف موقت (صفحه قفل است)";
 "status.pausedPutInAirPods" = "وضعیت: توقف موقت (AirPods را در گوش بگذارید)";
 "status.pausedOnBattery" = "وضعیت: توقف موقت (هنگام استفاده از باتری)";
+"status.pausedAway" = "وضعیت: دور از میز (دوربین خاموش)";
 "status.pausedUntil" = "وضعیت: توقف موقت (تا %@)";
 
 // MARK: - Menu Bar Icon Accessibility (Models.swift)

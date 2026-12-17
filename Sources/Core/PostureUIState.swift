@@ -75,7 +75,7 @@ struct PostureUIState: Equatable {
             }
             return PostureUIState(
                 statusText: statusText,
-                icon: .paused,
+                icon: reason == .away ? .away : .paused,
                 isEnabled: true,
                 canRecalibrate: true,
                 canPause: true,
@@ -120,6 +120,8 @@ struct PostureUIState: Equatable {
             return L("status.pausedPutInAirPods")
         case .onBattery:
             return L("status.pausedOnBattery")
+        case .away:
+            return L("status.pausedAway")
         case .timed(let until):
             return L(
                 "status.pausedUntil", DateFormatter.localizedString(from: until, dateStyle: .none, timeStyle: .short))

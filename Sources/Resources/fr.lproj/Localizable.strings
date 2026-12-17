@@ -41,6 +41,7 @@
 "status.pausedScreenLocked" = "État : En pause (écran verrouillé)";
 "status.pausedPutInAirPods" = "État : En pause (mettez vos AirPods)";
 "status.pausedOnBattery" = "État : En pause (sur batterie)";
+"status.pausedAway" = "Statut : Absent (caméra éteinte)";
 "status.pausedUntil" = "État : En pause (jusqu'à %@)";
 
 // MARK: - Menu Bar Icon Accessibility (Models.swift)
