@@ -5,7 +5,7 @@ extension TrackingFeature {
     func handle(_ action: Action, into state: inout State) -> Effect<Action> {
         switch action {
         case .appLaunched, .setAppState, .setMarketingMode, .setSelectedCamera, .toggleEnabled, .setTrackingMode,
-            .setManualSource, .setPreferredSource, .setAutoReturnEnabled, .setPostureConfiguration,
+            .setManualSource, .setPreferredSource, .setAutoReturnEnabled, .setPostureConfiguration, .setNudgeLead,
             .pauseOnTheGoSettingChanged, .switchTrackingSource, .sourceReadinessChanged:
             return reduceSettings(into: &state, action: action)
         case .postureReadingReceived, .awayStateChanged, .initialSetupEvaluated, .startMonitoringRequested,
@@ -45,6 +45,8 @@ extension TrackingFeature {
         case .setPostureConfiguration(let intensity, let warningOnsetDelay):
             state.postureConfig.intensity = CGFloat(intensity)
             state.postureConfig.warningOnsetDelay = warningOnsetDelay
+        case .setNudgeLead(let seconds):
+            state.postureConfig.nudgeLead = max(0, seconds)
         case .pauseOnTheGoSettingChanged(let isEnabled):
             state.pauseOnTheGoEnabled = isEnabled
             state.appState = PostureEngine.stateWhenPauseOnTheGoSettingChanges(

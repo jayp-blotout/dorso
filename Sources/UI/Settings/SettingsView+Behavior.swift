@@ -121,6 +121,20 @@ extension SettingsView {
 
                 HStack(spacing: 0) {
                     CompactToggle(
+                        title: L("settings.nudgeBeforeWarning"),
+                        helpText: L("settings.nudgeBeforeWarning.help"),
+                        isOn: $nudgeBeforeWarning
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onChange(of: nudgeBeforeWarning) { newValue in
+                        appDelegate.nudgeBeforeWarning = newValue
+                        appDelegate.saveSettings()
+                    }
+                    Spacer().frame(maxWidth: .infinity)
+                }
+
+                HStack(spacing: 0) {
+                    CompactToggle(
                         title: L("settings.blurWhenAway"),
                         helpText: trackingSource == .airpods
                             ? L("settings.blurWhenAway.help.airpods")

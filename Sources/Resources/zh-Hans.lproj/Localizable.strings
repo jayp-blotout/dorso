@@ -173,8 +173,10 @@
 "settings.showInDock" = "在程序坞中显示";
 "settings.showInDock.help" = "在程序坞和 Cmd+Tab 中显示 Dorso";
 "settings.blurWhenAway" = "离开时模糊";
-"settings.blurWhenAway.help.camera" = "离开时应用完全模糊";
+"settings.blurWhenAway.help.camera" = "离开时模糊屏幕。无论是否开启，摄像头都会关闭，直到你触碰键盘或触控板";
 "settings.blurWhenAway.help.airpods" = "离开时应用完全模糊。仅在使用摄像头检测时可用。";
+"settings.nudgeBeforeWarning" = "模糊前先提醒";
+"settings.nudgeBeforeWarning.help" = "先用几秒钟显示问题所在；只有姿势一直不好时才模糊屏幕";
 "settings.pauseOnTheGo" = "移动中暂停";
 "settings.pauseOnTheGo.help" = "仅使用笔记本显示屏时自动暂停";
 "settings.pauseOnBattery" = "电池供电时暂停";

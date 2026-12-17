@@ -173,8 +173,10 @@
 "settings.showInDock" = "Show in dock";
 "settings.showInDock.help" = "Keep Dorso in Dock and Cmd+Tab";
 "settings.blurWhenAway" = "Blur when away";
-"settings.blurWhenAway.help.camera" = "Apply full blur when you step away";
+"settings.blurWhenAway.help.camera" = "Blur the screen while you're away. The camera switches off either way until you touch the keyboard or trackpad";
 "settings.blurWhenAway.help.airpods" = "Apply full blur when you step away. Only available when using camera for detection.";
+"settings.nudgeBeforeWarning" = "Nudge before blurring";
+"settings.nudgeBeforeWarning.help" = "Show what's wrong for a few seconds first; the screen only blurs if posture stays bad";
 "settings.pauseOnTheGo" = "Pause on the go";
 "settings.pauseOnTheGo.help" = "Auto-pause on laptop-only display";
 "settings.pauseOnBattery" = "Pause on battery";

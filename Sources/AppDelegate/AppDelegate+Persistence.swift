@@ -20,6 +20,7 @@ extension AppDelegate {
         defaults.set(useCompatibilityMode, forKey: SettingsKeys.useCompatibilityMode)
         defaults.set(appAppearance.rawValue, forKey: SettingsKeys.appAppearance)
         defaults.set(blurWhenAway, forKey: SettingsKeys.blurWhenAway)
+        defaults.set(nudgeBeforeWarning, forKey: SettingsKeys.nudgeBeforeWarning)
         defaults.set(showInDock, forKey: SettingsKeys.showInDock)
         defaults.set(pauseOnTheGo, forKey: SettingsKeys.pauseOnTheGo)
         defaults.set(pauseOnBattery, forKey: SettingsKeys.pauseOnBattery)
@@ -57,7 +58,7 @@ extension AppDelegate {
         {
             appAppearance = appearance
         }
-        blurWhenAway = defaults.bool(forKey: SettingsKeys.blurWhenAway)
+        loadWarningBehaviorSettings(from: defaults)
         showInDock = defaults.bool(forKey: SettingsKeys.showInDock)
         applyTrackingAction(.pauseOnTheGoSettingChanged(isEnabled: defaults.bool(forKey: SettingsKeys.pauseOnTheGo)))
         if defaults.object(forKey: SettingsKeys.pauseOnBattery) != nil {
@@ -110,5 +111,13 @@ extension AppDelegate {
 
     func loadProfile(forKey key: String) -> ProfileData? {
         deskStore.activeProfile(forKey: key)
+    }
+
+    private func loadWarningBehaviorSettings(from defaults: UserDefaults) {
+        blurWhenAway = defaults.bool(forKey: SettingsKeys.blurWhenAway)
+        // On unless turned off: nudging first is easier on the eyes than blurring at once.
+        nudgeBeforeWarning =
+            defaults.object(forKey: SettingsKeys.nudgeBeforeWarning) == nil
+            || defaults.bool(forKey: SettingsKeys.nudgeBeforeWarning)
     }
 }

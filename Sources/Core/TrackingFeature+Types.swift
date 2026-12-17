@@ -182,6 +182,8 @@ extension TrackingFeature {
         case setPreferredSource(TrackingSource)
         case setAutoReturnEnabled(Bool)
         case setPostureConfiguration(intensity: Double, warningOnsetDelay: TimeInterval)
+        /// Seconds the coaching card shows alone before the blur; 0 to warn at once.
+        case setNudgeLead(TimeInterval)
         case pauseOnTheGoSettingChanged(isEnabled: Bool)
         case postureReadingReceived(PostureReading)
         case awayStateChanged(Bool)

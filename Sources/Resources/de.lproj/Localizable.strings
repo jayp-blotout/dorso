@@ -173,8 +173,10 @@
 "settings.showInDock" = "Im Dock anzeigen";
 "settings.showInDock.help" = "Dorso im Dock und bei Cmd+Tab anzeigen";
 "settings.blurWhenAway" = "Bei Abwesenheit unscharf";
-"settings.blurWhenAway.help.camera" = "Volle Unschärfe anwenden, wenn Sie sich entfernen";
+"settings.blurWhenAway.help.camera" = "Zeichnet den Bildschirm weich, während Sie weg sind. Die Kamera schaltet sich so oder so ab, bis Sie Tastatur oder Trackpad berühren";
 "settings.blurWhenAway.help.airpods" = "Volle Unschärfe anwenden, wenn Sie sich entfernen. Nur verfügbar bei Kamera-Erkennung.";
+"settings.nudgeBeforeWarning" = "Erst hinweisen, dann weichzeichnen";
+"settings.nudgeBeforeWarning.help" = "Zeigt zuerst einige Sekunden lang, was nicht stimmt; der Bildschirm wird nur weichgezeichnet, wenn die Haltung schlecht bleibt";
 "settings.pauseOnTheGo" = "Unterwegs pausieren";
 "settings.pauseOnTheGo.help" = "Automatisch pausieren bei reinem Laptop-Display";
 "settings.pauseOnBattery" = "Im Akkubetrieb pausieren";

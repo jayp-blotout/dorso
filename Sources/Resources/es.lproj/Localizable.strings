@@ -173,8 +173,10 @@
 "settings.showInDock" = "Mostrar en el dock";
 "settings.showInDock.help" = "Mantener Dorso en el Dock y Cmd+Tab";
 "settings.blurWhenAway" = "Desenfocar al ausentarse";
-"settings.blurWhenAway.help.camera" = "Aplicar desenfoque completo cuando te ausentes";
+"settings.blurWhenAway.help.camera" = "Difumina la pantalla mientras no estás. La cámara se apaga de todos modos hasta que toques el teclado o el trackpad";
 "settings.blurWhenAway.help.airpods" = "Aplicar desenfoque completo cuando te ausentes. Solo disponible cuando se usa la cámara para la detección.";
+"settings.nudgeBeforeWarning" = "Avisar antes de difuminar";
+"settings.nudgeBeforeWarning.help" = "Muestra primero qué está mal durante unos segundos; la pantalla solo se difumina si la postura sigue mal";
 "settings.pauseOnTheGo" = "Pausar en movimiento";
 "settings.pauseOnTheGo.help" = "Pausar automáticamente con pantalla de portátil";
 "settings.pauseOnBattery" = "Pausar con batería";

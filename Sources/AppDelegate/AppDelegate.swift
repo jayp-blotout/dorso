@@ -138,6 +138,11 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
             updateBlur()
         }
     }
+    /// Show the coaching card alone for a few seconds before blurring.
+    var nudgeBeforeWarning = true {
+        didSet { applyTrackingAction(.setNudgeLead(nudgeBeforeWarning ? Self.nudgeLeadSeconds : 0)) }
+    }
+    static let nudgeLeadSeconds: TimeInterval = 4
     var showInDock = false
     var appAppearance = AppAppearance.auto
     var pauseOnTheGo: Bool {

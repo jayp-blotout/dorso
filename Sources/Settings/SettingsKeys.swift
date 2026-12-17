@@ -8,6 +8,7 @@ enum SettingsKeys {
     static let useCompatibilityMode = "useCompatibilityMode"
     static let appAppearance = "appAppearance"
     static let blurWhenAway = "blurWhenAway"
+    static let nudgeBeforeWarning = "nudgeBeforeWarning"
     static let showInDock = "showInDock"
     static let pauseOnTheGo = "pauseOnTheGo"
     static let pauseOnBattery = "pauseOnBattery"

@@ -27,6 +27,9 @@ struct PostureConfig: Equatable {
     var frameThreshold: Int = 8
     var goodFrameThreshold: Int = 5
     var warningOnsetDelay: TimeInterval = 0
+    /// After the onset delay, the coaching card shows this long on its own
+    /// before the blur or warning overlay joins in. Zero warns at once.
+    var nudgeLead: TimeInterval = 0
     var intensity: CGFloat = 1.0
 }
 
@@ -124,7 +127,11 @@ struct PostureEngine {
                 let badStartTime = newState.badPostureStartTime ?? currentTime
                 let elapsedTime = currentTime.timeIntervalSince(badStartTime)
                 let onsetDelay = max(0, config.warningOnsetDelay)
+                // Name the problem first: the card shows from the onset delay on.
                 if elapsedTime >= onsetDelay {
+                    newState.currentIssue = reading.issue ?? newState.currentIssue
+                }
+                if elapsedTime >= onsetDelay + max(0, config.nudgeLead) {
                     // Transition to slouching if not already
                     if !newState.isCurrentlySlouching {
                         newState.isCurrentlySlouching = true
@@ -138,8 +145,6 @@ struct PostureEngine {
                     let clampedSeverity = min(1.0, max(0.0, reading.severity))
                     let adjustedSeverity = pow(clampedSeverity, 1.0 / intensity)
                     newState.postureWarningIntensity = CGFloat(adjustedSeverity)
-                    // Keep the last named issue through readings that don't name one.
-                    newState.currentIssue = reading.issue ?? newState.currentIssue
                 }
             }
         } else {

@@ -173,8 +173,10 @@
 "settings.showInDock" = "Montrer dans le Dock";
 "settings.showInDock.help" = "Garde Dorso visible dans le Dock et avec Cmd+Tab";
 "settings.blurWhenAway" = "Flouter en cas d'absence";
-"settings.blurWhenAway.help.camera" = "Applique un flou complet lorsque vous vous éloignez de l'écran";
+"settings.blurWhenAway.help.camera" = "Floute l'écran pendant votre absence. La caméra s'éteint dans tous les cas jusqu'à ce que vous touchiez le clavier ou le trackpad";
 "settings.blurWhenAway.help.airpods" = "Applique un flou complet lorsque vous vous absentez. Disponible uniquement avec la détection par caméra.";
+"settings.nudgeBeforeWarning" = "Prévenir avant de flouter";
+"settings.nudgeBeforeWarning.help" = "Indique d'abord le problème pendant quelques secondes ; l'écran ne se floute que si la posture reste mauvaise";
 "settings.pauseOnTheGo" = "Pause en déplacement";
 "settings.pauseOnTheGo.help" = "Pause automatique sur écran du portable uniquement";
 "settings.pauseOnBattery" = "Pause sur batterie";

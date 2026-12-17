@@ -130,15 +130,14 @@ extension AppDelegate {
     private func updateCoaching(isActive: Bool, isAwayPause: Bool) {
         // No overlay windows means no overlay UI (e.g. headless tests).
         guard !windows.isEmpty else { return }
-        let (isSlouching, issue) = trackingStore.withState {
-            ($0.monitoringState.isCurrentlySlouching, $0.monitoringState.currentIssue)
-        }
+        // The issue is set from the onset delay on: with nudging, before the blur starts.
+        let issue = trackingStore.withState { $0.monitoringState.currentIssue }
         let message: CoachingMessage?
         if isAwayPause {
             message = blurWhenAway ? .away : nil
         } else if !isActive {
             message = nil
-        } else if isSlouching, let issue, activeWarningMode != .none {
+        } else if let issue, activeWarningMode != .none {
             message = .issue(issue)
         } else if case .issue = coachingHUD.message {
             message = .recovered

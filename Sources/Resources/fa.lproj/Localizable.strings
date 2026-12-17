@@ -173,8 +173,10 @@
 "settings.showInDock" = "نمایش در Dock";
 "settings.showInDock.help" = "نگه‌داشتن Dorso در Dock و Cmd+Tab";
 "settings.blurWhenAway" = "تار کردن هنگام دور بودن";
-"settings.blurWhenAway.help.camera" = "تار کردن کامل صفحه هنگام دور شدن";
+"settings.blurWhenAway.help.camera" = "وقتی دور هستید صفحه را تار می‌کند. در هر حال دوربین تا وقتی صفحه‌کلید یا ترک‌پد را لمس کنید خاموش می‌ماند";
 "settings.blurWhenAway.help.airpods" = "تار کردن کامل صفحه هنگام دور شدن. فقط در صورت استفاده از دوربین برای تشخیص در دسترس است.";
+"settings.nudgeBeforeWarning" = "پیش از تار کردن، یادآوری کن";
+"settings.nudgeBeforeWarning.help" = "ابتدا چند ثانیه نشان می‌دهد چه چیزی درست نیست؛ صفحه فقط وقتی تار می‌شود که حالت بدن بد بماند";
 "settings.pauseOnTheGo" = "توقف موقت در حال حرکت";
 "settings.pauseOnTheGo.help" = "توقف موقت خودکار هنگامی که تنها از نمایشگر لپ‌تاپ استفاده می‌شود";
 "settings.pauseOnBattery" = "توقف موقت هنگام استفاده از باتری";
