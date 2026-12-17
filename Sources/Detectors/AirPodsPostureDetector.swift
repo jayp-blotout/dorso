@@ -263,6 +263,8 @@ class AirPodsPostureDetector: NSObject, PostureDetector {
     private var intensity: CGFloat = 1.0
     private var deadZone: CGFloat = 0.03
     private var isMonitoring = false
+    private var pitchFilter = HeadPitchFilter()
+    private var isCurrentlyBad = false
 
     // Current motion values
     private(set) var currentPitch: Double = 0.0
@@ -335,6 +337,7 @@ class AirPodsPostureDetector: NSObject, PostureDetector {
 
         // Mark active before starting updates so early callbacks aren't dropped
         isActive = true
+        pitchFilter.reset()
 
         // Set delegate for connection status callbacks
         manager.delegate = self
@@ -357,8 +360,12 @@ class AirPodsPostureDetector: NSObject, PostureDetector {
                 self.onMotionDataAvailabilityChange?(true)
             }
 
-            // Extract Euler angles (in radians)
-            self.currentPitch = motion.attitude.pitch
+            // Extract Euler angles (in radians). Samples arrive ~25 Hz; the filter
+            // smooths them and lets ~10 a second through to calibration and the store.
+            guard let pitch = self.pitchFilter.ingest(pitch: motion.attitude.pitch, at: motion.timestamp) else {
+                return
+            }
+            self.currentPitch = pitch
             self.currentRoll = motion.attitude.roll
             self.currentYaw = motion.attitude.yaw
 
@@ -395,6 +402,8 @@ class AirPodsPostureDetector: NSObject, PostureDetector {
         isActive = false
         isReceivingMotionData = false
         isMonitoring = false
+        pitchFilter.reset()
+        isCurrentlyBad = false
     }
 
     // MARK: - Connection Monitoring (for automatic mode fallback)
@@ -460,6 +469,7 @@ extension AirPodsPostureDetector {
         self.intensity = intensity
         self.deadZone = deadZone
         self.isMonitoring = true
+        self.isCurrentlyBad = false
 
         os_log(.info, log: log, "Started monitoring with intensity=%.2f, deadZone=%.2f", intensity, deadZone)
     }
@@ -479,17 +489,13 @@ extension AirPodsPostureDetector {
         // Threshold: base + scaled dead zone
         let threshold = baseThreshold + (Double(deadZone) * maxDeadZoneThreshold)
 
-        // Only detect forward lean (negative diff exceeding threshold)
-        // Leaning back (positive diff) is ignored (e.g., stretching)
-        let isBadPosture = diff < -threshold
-
-        // Calculate severity
-        var severity: Double = 0
-        if isBadPosture {
-            // How much past the threshold?
-            let excess = abs(diff) - threshold
-            severity = min(1.0, excess / maxExcessForFullSeverity)
-        }
+        let (isBadPosture, severity) = HeadPitchPosture.evaluate(
+            pitchDelta: diff,
+            threshold: threshold,
+            maxExcessForFullSeverity: maxExcessForFullSeverity,
+            wasBad: isCurrentlyBad
+        )
+        isCurrentlyBad = isBadPosture
 
         let reading = PostureReading(
             timestamp: Date(),

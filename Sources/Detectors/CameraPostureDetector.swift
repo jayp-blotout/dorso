@@ -386,6 +386,7 @@ extension CameraPostureDetector {
 
         selectedCameraID = selectedCamera.uniqueID
         session.addInput(input)
+        Self.capFrameRate(of: selectedCamera)
 
         videoOutput = AVCaptureVideoDataOutput()
         videoOutput?.alwaysDiscardsLateVideoFrames = true
@@ -477,6 +478,7 @@ extension CameraPostureDetector {
 
             self.selectedCameraID = cameraID
             session.addInput(input)
+            Self.capFrameRate(of: camera)
 
             session.commitConfiguration()
 
@@ -485,6 +487,30 @@ extension CameraPostureDetector {
             }
 
             os_log(.info, log: log, "Switched to camera: %{public}@", camera.localizedName)
+        }
+    }
+
+    /// Fastest the detector ever samples (while slouching). A camera left at its
+    /// native ~30 fps captures and converts frames that are then thrown away.
+    static let maxSamplingFrameRate: Double = 10
+
+    /// Asks the camera to deliver no more frames than the detector can use.
+    /// Low light may still slow it further, which keeps exposure working.
+    static func capFrameRate(of device: AVCaptureDevice) {
+        // Some cameras list fixed rates (30-30, 15-15) rather than one span, so take
+        // the lowest rate any range allows that still reaches the sampling rate.
+        let rate = device.activeFormat.videoSupportedFrameRateRanges
+            .filter { $0.maxFrameRate >= maxSamplingFrameRate }
+            .map { max(maxSamplingFrameRate, $0.minFrameRate) }
+            .min()
+        guard let rate else { return }
+        do {
+            try device.lockForConfiguration()
+            device.activeVideoMinFrameDuration = CMTime(seconds: 1 / rate, preferredTimescale: 600)
+            device.unlockForConfiguration()
+            os_log(.info, log: log, "Capped camera at %.0f fps", rate)
+        } catch {
+            os_log(.error, log: log, "Could not cap camera frame rate: %{public}@", error.localizedDescription)
         }
     }
 
