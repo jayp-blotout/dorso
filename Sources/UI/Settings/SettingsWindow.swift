@@ -150,7 +150,8 @@ struct SettingsView: View {
             VStack(spacing: 10) {
                 trackingCard
                 responseCard
-                behaviorCard
+                remindersCard
+                appCard
             }
         }
         .padding(16)

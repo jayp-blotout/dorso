@@ -3,10 +3,10 @@ import ServiceManagement
 import SwiftUI
 
 extension SettingsView {
-    var behaviorCard: some View {
-        // Behavior card: appearance in the header (matching the other
-        // cards' header-control pattern), app-level toggles below
-        SettingsCard(icon: "switch.2", title: L("settings.section.behavior")) {
+    /// App-level settings: appearance in the header, then startup, dock,
+    /// updates and shortcuts.
+    var appCard: some View {
+        SettingsCard(icon: "macwindow", title: L("settings.section.app")) {
             CompactSegmentedPicker(
                 // Side effects live in the binding so they run inside the
                 // click action itself; the custom-drawn controls keep
@@ -93,31 +93,44 @@ extension SettingsView {
                     }
                 #endif
 
-                HStack(spacing: 0) {
-                    CompactToggle(
-                        title: L("settings.pauseOnTheGo"),
-                        helpText: L("settings.pauseOnTheGo.help"),
-                        isOn: $pauseOnTheGo
-                    )
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .onChange(of: pauseOnTheGo) { newValue in
-                        Task { @MainActor in
-                            await appDelegate.setPauseOnTheGoEnabled(newValue)
+                // Shortcut rows (full width so the recorder chips don't
+                // disrupt the toggle grid rhythm)
+                Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 6) {
+                    CompactShortcutRecorder(
+                        title: L("settings.shortcut.toggle"),
+                        helpText: L("settings.shortcut.help"),
+                        shortcut: $toggleShortcut,
+                        isEnabled: $toggleShortcutEnabled,
+                        onShortcutChange: {
+                            appDelegate.toggleShortcutEnabled = toggleShortcutEnabled
+                            appDelegate.toggleShortcut = toggleShortcut
+                            appDelegate.saveSettings()
+                            appDelegate.updateGlobalKeyMonitor()
                         }
-                    }
+                    )
 
-                    CompactToggle(
-                        title: L("settings.pauseOnBattery"),
-                        helpText: L("settings.pauseOnBattery.help"),
-                        isOn: $pauseOnBattery
-                    )
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .onChange(of: pauseOnBattery) { newValue in
-                        Task { @MainActor in
-                            await appDelegate.setPauseOnBatteryEnabled(newValue)
+                    CompactShortcutRecorder(
+                        title: L("settings.shortcut.recalibrate"),
+                        helpText: L("settings.shortcut.recalibrate.help"),
+                        shortcut: $recalibrateShortcut,
+                        isEnabled: $recalibrateShortcutEnabled,
+                        onShortcutChange: {
+                            appDelegate.recalibrateShortcutEnabled = recalibrateShortcutEnabled
+                            appDelegate.recalibrateShortcut = recalibrateShortcut
+                            appDelegate.saveSettings()
+                            appDelegate.updateGlobalKeyMonitor()
                         }
-                    }
+                    )
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// What the app does while you work: when to warn, reminders, and when to pause.
+    var remindersCard: some View {
+        SettingsCard(icon: "bell.badge", title: L("settings.section.reminders")) {
+            VStack(spacing: 6) {
 
                 HStack(spacing: 0) {
                     CompactToggle(
@@ -186,36 +199,31 @@ extension SettingsView {
                     }
                 }
 
-                // Shortcut rows (full width so the recorder chips don't
-                // disrupt the toggle grid rhythm)
-                Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 6) {
-                    CompactShortcutRecorder(
-                        title: L("settings.shortcut.toggle"),
-                        helpText: L("settings.shortcut.help"),
-                        shortcut: $toggleShortcut,
-                        isEnabled: $toggleShortcutEnabled,
-                        onShortcutChange: {
-                            appDelegate.toggleShortcutEnabled = toggleShortcutEnabled
-                            appDelegate.toggleShortcut = toggleShortcut
-                            appDelegate.saveSettings()
-                            appDelegate.updateGlobalKeyMonitor()
-                        }
+                HStack(spacing: 0) {
+                    CompactToggle(
+                        title: L("settings.pauseOnTheGo"),
+                        helpText: L("settings.pauseOnTheGo.help"),
+                        isOn: $pauseOnTheGo
                     )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onChange(of: pauseOnTheGo) { newValue in
+                        Task { @MainActor in
+                            await appDelegate.setPauseOnTheGoEnabled(newValue)
+                        }
+                    }
 
-                    CompactShortcutRecorder(
-                        title: L("settings.shortcut.recalibrate"),
-                        helpText: L("settings.shortcut.recalibrate.help"),
-                        shortcut: $recalibrateShortcut,
-                        isEnabled: $recalibrateShortcutEnabled,
-                        onShortcutChange: {
-                            appDelegate.recalibrateShortcutEnabled = recalibrateShortcutEnabled
-                            appDelegate.recalibrateShortcut = recalibrateShortcut
-                            appDelegate.saveSettings()
-                            appDelegate.updateGlobalKeyMonitor()
-                        }
+                    CompactToggle(
+                        title: L("settings.pauseOnBattery"),
+                        helpText: L("settings.pauseOnBattery.help"),
+                        isOn: $pauseOnBattery
                     )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onChange(of: pauseOnBattery) { newValue in
+                        Task { @MainActor in
+                            await appDelegate.setPauseOnBatteryEnabled(newValue)
+                        }
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }

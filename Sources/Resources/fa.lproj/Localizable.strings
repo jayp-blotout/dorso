@@ -138,6 +138,8 @@
 "settings.source" = "منبع";
 "settings.section.response" = "واکنش به وضعیت بدن";
 "settings.section.behavior" = "رفتار";
+"settings.section.reminders" = "یادآورها و هشدارها";
+"settings.section.app" = "برنامه";
 "settings.appearance" = "ظاهر";
 "settings.appearance.auto" = "خودکار";
 "settings.appearance.light" = "روشن";
@@ -159,7 +161,7 @@
 "settings.profile.delete" = "حذف";
 "settings.warning" = "هشدار";
 "settings.warning.help" = "گزینهٔ «تار کردن» صفحه را تار می‌کند، «درخشش» هاله‌ای دور لبه‌ها نشان می‌دهد، «حاشیه» کادرهای رنگی نمایش می‌دهد و «یکدست» تمام صفحه را می‌پوشاند. «هیچ‌کدام» هشدارهای بصری را غیرفعال می‌کند.";
-"settings.deadZone" = "محدودهٔ خنثی";
+"settings.deadZone" = "تحمل";
 "settings.deadZone.help" = "میزان حرکتی که پیش از شروع هشدار مجاز است. محدودهٔ خنثیِ آزادتر، امکان حرکت طبیعی‌تری را فراهم می‌کند.";
 "settings.intensity" = "شدت";
 "settings.intensity.help" = "سرعت افزایش هشدار هنگام قوز کردن فراتر از محدودهٔ خنثی.";

@@ -138,6 +138,8 @@
 "settings.source" = "Source";
 "settings.section.response" = "Réponse posturale";
 "settings.section.behavior" = "Comportement";
+"settings.section.reminders" = "Rappels et alertes";
+"settings.section.app" = "App";
 "settings.appearance" = "Apparence";
 "settings.appearance.auto" = "Auto";
 "settings.appearance.light" = "Clair";
@@ -159,7 +161,7 @@
 "settings.profile.delete" = "Supprimer";
 "settings.warning" = "Avertissement";
 "settings.warning.help" = "Flou obscurcit l'écran, Halo affiche un halo sur les bords, Bordure affiche des bordures colorées, Plein remplit l'écran. Aucun désactive les avertissements visuels.";
-"settings.deadZone" = "Zone morte";
+"settings.deadZone" = "Tolérance";
 "settings.deadZone.help" = "L'amplitude de mouvement autorisée avant le déclenchement de l'avertissement. Une zone morte Détendue ou Souple permet plus de mouvements naturels.";
 "settings.intensity" = "Intensité";
 "settings.intensity.help" = "La vitesse à laquelle l'avertissement augmente lorsque vous vous avachissez au-delà de la zone morte.";

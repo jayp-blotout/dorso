@@ -138,6 +138,8 @@
 "settings.source" = "Fuente";
 "settings.section.response" = "Respuesta postural";
 "settings.section.behavior" = "Comportamiento";
+"settings.section.reminders" = "Recordatorios y avisos";
+"settings.section.app" = "App";
 "settings.appearance" = "Apariencia";
 "settings.appearance.auto" = "Auto";
 "settings.appearance.light" = "Claro";

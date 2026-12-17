@@ -138,6 +138,8 @@
 "settings.source" = "Quelle";
 "settings.section.response" = "Haltungsreaktion";
 "settings.section.behavior" = "Verhalten";
+"settings.section.reminders" = "Erinnerungen & Warnungen";
+"settings.section.app" = "App";
 "settings.appearance" = "Erscheinungsbild";
 "settings.appearance.auto" = "Auto";
 "settings.appearance.light" = "Hell";

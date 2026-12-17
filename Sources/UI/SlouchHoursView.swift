@@ -73,7 +73,17 @@ struct SlouchHoursCard: View {
 
     private var takeaway: String {
         guard let hour = SlouchHours.worstHour(for: days) else { return L("analytics.slouchHours.empty") }
-        return L("analytics.slouchHours.worst", Self.hourLabel(hour))
+        return L("analytics.slouchHours.worst", Self.timeLabel(hour))
+    }
+
+    /// A full time ("15:00", "3 PM"): a bare hour reads oddly on 24-hour clocks.
+    static func timeLabel(_ hour: Int) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = .current
+        formatter.setLocalizedDateFormatFromTemplate("j")
+        if !formatter.dateFormat.contains("a") { formatter.dateFormat = "HH:mm" }
+        let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date()
+        return formatter.string(from: date)
     }
 
     static func hourLabel(_ hour: Int) -> String {

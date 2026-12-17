@@ -138,6 +138,8 @@
 "settings.source" = "来源";
 "settings.section.response" = "姿势响应";
 "settings.section.behavior" = "行为";
+"settings.section.reminders" = "提醒与警告";
+"settings.section.app" = "应用";
 "settings.appearance" = "外观";
 "settings.appearance.auto" = "自动";
 "settings.appearance.light" = "浅色";
@@ -159,7 +161,7 @@
 "settings.profile.delete" = "删除";
 "settings.warning" = "警告";
 "settings.warning.help" = "模糊会遮挡屏幕，光晕在边缘显示光晕，边框显示彩色边框，全屏填充屏幕。无则禁用视觉警告。";
-"settings.deadZone" = "容差区";
+"settings.deadZone" = "容差";
 "settings.deadZone.help" = "触发警告前允许的移动范围。宽松的容差区允许更多自然运动。";
 "settings.intensity" = "强度";
 "settings.intensity.help" = "超出容差区后警告增加的速度。";

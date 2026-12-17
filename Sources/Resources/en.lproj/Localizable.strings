@@ -138,6 +138,8 @@
 "settings.source" = "Source";
 "settings.section.response" = "Posture response";
 "settings.section.behavior" = "Behavior";
+"settings.section.reminders" = "Reminders & warnings";
+"settings.section.app" = "App";
 "settings.appearance" = "Appearance";
 "settings.appearance.auto" = "Auto";
 "settings.appearance.light" = "Light";
@@ -159,7 +161,7 @@
 "settings.profile.delete" = "Delete";
 "settings.warning" = "Warning";
 "settings.warning.help" = "Blur obscures the screen, Glow shows edge glow, Border shows colored borders, Solid fills screen. None disables visual warnings.";
-"settings.deadZone" = "Dead Zone";
+"settings.deadZone" = "Tolerance";
 "settings.deadZone.help" = "How much you can move before warning starts. A relaxed dead zone allows more natural movement.";
 "settings.intensity" = "Intensity";
 "settings.intensity.help" = "How quickly the warning increases as you slouch past the dead zone.";
