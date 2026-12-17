@@ -258,6 +258,8 @@
 "coaching.lookingDown.hint" = "画面を目の高さに上げるか、深く座りましょう";
 "coaching.headTiltedDown.title" = "頭が下に傾いています";
 "coaching.headTiltedDown.hint" = "あごを画面の方へ上げましょう";
+"coaching.setupChanged.title" = "環境が変わったようです";
+"coaching.setupChanged.hint" = "再キャリブレーションするか、メニューバーで別のデスクを選んでください";
 "coaching.recovered.title" = "その調子です";
 "coaching.recovered.hint" = "いい姿勢です";
 "coaching.away.title" = "離席中のため一時停止中";

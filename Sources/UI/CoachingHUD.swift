@@ -31,6 +31,7 @@ enum CoachingMessage: Hashable {
         case .issue(.leaningIn): return "arrow.uturn.backward.circle.fill"
         case .issue(.shouldersUneven): return "equal.circle.fill"
         case .issue(.lookingDown): return "display"
+        case .issue(.setupChanged): return "camera.viewfinder"
         case .recovered: return "checkmark.circle.fill"
         case .away: return "pause.circle.fill"
         }
@@ -38,6 +39,7 @@ enum CoachingMessage: Hashable {
 
     var tint: Color {
         switch self {
+        case .issue(.setupChanged): return .secondary
         case .issue: return .orange
         case .recovered: return .brandCyan
         case .away: return .secondary

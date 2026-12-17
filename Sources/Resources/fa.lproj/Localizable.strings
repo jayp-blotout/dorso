@@ -258,6 +258,8 @@
 "coaching.lookingDown.hint" = "صفحه را هم‌سطح چشم بیاورید یا عقب بنشینید";
 "coaching.headTiltedDown.title" = "سرتان به پایین خم شده";
 "coaching.headTiltedDown.hint" = "چانه را به سمت صفحه بالا بیاورید";
+"coaching.setupChanged.title" = "چیدمان شما متفاوت به نظر می‌رسد";
+"coaching.setupChanged.hint" = "دوباره کالیبره کنید یا از نوار منو میز دیگری انتخاب کنید";
 "coaching.recovered.title" = "همین است";
 "coaching.recovered.hint" = "حالت بدن عالی";
 "coaching.away.title" = "تا برگشتن شما متوقف شده";

@@ -258,6 +258,8 @@
 "coaching.lookingDown.hint" = "把屏幕抬到与眼睛平齐，或者往后坐";
 "coaching.headTiltedDown.title" = "你的头向下倾斜了";
 "coaching.headTiltedDown.hint" = "把下巴抬向屏幕";
+"coaching.setupChanged.title" = "你的使用环境好像变了";
+"coaching.setupChanged.hint" = "请重新校准，或在菜单栏中选择其他桌面";
 "coaching.recovered.title" = "就是这样";
 "coaching.recovered.hint" = "姿势很棒";
 "coaching.away.title" = "你不在时已暂停";

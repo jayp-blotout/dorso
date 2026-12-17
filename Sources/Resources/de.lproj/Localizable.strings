@@ -258,6 +258,8 @@
 "coaching.lookingDown.hint" = "Stellen Sie den Bildschirm auf Augenhöhe oder lehnen Sie sich zurück";
 "coaching.headTiltedDown.title" = "Ihr Kopf ist nach unten geneigt";
 "coaching.headTiltedDown.hint" = "Heben Sie das Kinn in Richtung Bildschirm";
+"coaching.setupChanged.title" = "Ihr Arbeitsplatz sieht anders aus";
+"coaching.setupChanged.hint" = "Kalibrieren Sie neu oder wählen Sie in der Menüleiste einen anderen Arbeitsplatz";
 "coaching.recovered.title" = "Genau so";
 "coaching.recovered.hint" = "Tolle Haltung";
 "coaching.away.title" = "Pausiert, während Sie weg sind";

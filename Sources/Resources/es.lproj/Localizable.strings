@@ -258,6 +258,8 @@
 "coaching.lookingDown.hint" = "Sube la pantalla a la altura de los ojos o échate hacia atrás";
 "coaching.headTiltedDown.title" = "Tienes la cabeza inclinada hacia abajo";
 "coaching.headTiltedDown.hint" = "Sube la barbilla hacia la pantalla";
+"coaching.setupChanged.title" = "Tu configuración parece distinta";
+"coaching.setupChanged.hint" = "Vuelve a calibrar o elige otro escritorio en la barra de menús";
 "coaching.recovered.title" = "¡Eso es!";
 "coaching.recovered.hint" = "Gran postura";
 "coaching.away.title" = "En pausa mientras no estás";

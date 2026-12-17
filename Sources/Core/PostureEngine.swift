@@ -106,8 +106,9 @@ struct PostureEngine {
         var newState = state
         var effects: [PostureEngineEffect] = []
 
-        // Always track analytics
-        effects.append(.trackAnalytics(interval: frameInterval, isSlouching: state.isCurrentlySlouching))
+        // Always track analytics; a stale calibration is not the person slouching.
+        let countsAsSlouching = state.isCurrentlySlouching && state.currentIssue != .setupChanged
+        effects.append(.trackAnalytics(interval: frameInterval, isSlouching: countsAsSlouching))
 
         if reading.isBadPosture {
             newState.consecutiveBadFrames += 1

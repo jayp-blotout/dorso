@@ -34,6 +34,8 @@ struct PoseMetrics: Equatable {
     var shoulderTilt: Double?
     /// Nose distance below the eye line, in eye spacings. Rises when looking down.
     var headPitch: Double?
+    /// Eye-line angle from level, in radians: large when lying on one side.
+    var headRoll: Double?
     /// Absolute nose height in the image: legacy fallback and screen-moved detection.
     var noseY: Double?
     /// Face width in image widths: legacy forward-head fallback.
@@ -44,6 +46,7 @@ struct PoseMetrics: Equatable {
         headForward: Double? = nil,
         shoulderTilt: Double? = nil,
         headPitch: Double? = nil,
+        headRoll: Double? = nil,
         noseY: Double? = nil,
         faceWidth: Double? = nil
     ) {
@@ -51,6 +54,7 @@ struct PoseMetrics: Equatable {
         self.headForward = headForward
         self.shoulderTilt = shoulderTilt
         self.headPitch = headPitch
+        self.headRoll = headRoll
         self.noseY = noseY
         self.faceWidth = faceWidth
     }
@@ -83,8 +87,11 @@ struct PoseMetrics: Equatable {
             }
         }
 
-        if let nose, let (left, right) = eyes, eyeSpan > Self.minimumSpan / 2 {
-            headPitch = -Self.signedDistance(nose, lineFrom: left, to: right) / eyeSpan
+        if let (left, right) = eyes, eyeSpan > Self.minimumSpan / 2 {
+            headRoll = atan2(Double(right.y - left.y), Double(right.x - left.x))
+            if let nose {
+                headPitch = -Self.signedDistance(nose, lineFrom: left, to: right) / eyeSpan
+            }
         }
     }
 
@@ -129,6 +136,7 @@ struct PoseMetrics: Equatable {
             headForward: med(samples.compactMap(\.headForward)),
             shoulderTilt: med(samples.compactMap(\.shoulderTilt)),
             headPitch: med(samples.compactMap(\.headPitch)),
+            headRoll: med(samples.compactMap(\.headRoll)),
             noseY: med(samples.compactMap(\.noseY)),
             faceWidth: med(samples.compactMap(\.faceWidth))
         )
@@ -182,6 +190,9 @@ enum PostureIssue: String, Codable, CaseIterable, Equatable {
     case lookingDown
     /// Head pitched forward. All AirPods can sense: they cannot see shoulders.
     case headTiltedDown
+    /// Warned non-stop from a very different position: the setup likely changed
+    /// (another desk, the sofa), so the calibration no longer fits.
+    case setupChanged
 }
 
 // MARK: - Skeleton Baseline
@@ -285,11 +296,20 @@ struct PostureAnalyzer {
     var lookingDownGrace: TimeInterval = 45
     /// Looking down is a gentle nudge about screen height, never a hard warning.
     var lookingDownMaxSeverity = 0.4
+    /// Shoulders or head rotated this far from level (~35°): lying down or on
+    /// one side, where desk posture rules don't apply.
+    var restingTilt = 0.6
+    /// Warned non-stop this long...
+    var setupSuspicionTime: TimeInterval = 60
+    /// ...from a nose this far (image heights) from where it sat when calibrating.
+    var setupShift = 0.15
 
     private var smoothed: [PoseMetric: Double] = [:]
+    private var smoothedNoseY: Double?
     private var lastTime: TimeInterval?
     private var badMetrics: Set<PoseMetric> = []
     private var lookingDownSince: TimeInterval?
+    private var badSince: TimeInterval?
 
     static let exitRatio = 0.7
 
@@ -300,9 +320,11 @@ struct PostureAnalyzer {
 
     mutating func reset() {
         smoothed = [:]
+        smoothedNoseY = nil
         lastTime = nil
         badMetrics = []
         lookingDownSince = nil
+        badSince = nil
     }
 
     /// Share of the gap between natural movement and a full slouch that is tolerated.
@@ -334,6 +356,38 @@ struct PostureAnalyzer {
     mutating func assess(_ metrics: PoseMetrics, at time: TimeInterval) -> Assessment {
         smooth(metrics, at: time)
 
+        // Lying down or on one side: no desk-posture warnings at all.
+        if isResting(metrics) {
+            badMetrics = []
+            lookingDownSince = nil
+            badSince = nil
+            return Assessment(isBad: false, severity: 0, issue: nil, isStable: false)
+        }
+
+        var assessment = evaluate(at: time)
+        if assessment.isBad {
+            badSince = badSince ?? time
+            if let since = badSince, time - since >= setupSuspicionTime, positionHasShifted {
+                // Keep the card up but stop warning: blurring for a stale calibration helps no one.
+                assessment = Assessment(isBad: true, severity: 0, issue: .setupChanged, isStable: false)
+            }
+        } else {
+            badSince = nil
+        }
+        return assessment
+    }
+
+    private func isResting(_ metrics: PoseMetrics) -> Bool {
+        let tilts = [metrics.shoulderTilt, metrics.headRoll].compactMap { $0 }
+        return tilts.contains { abs($0) > restingTilt }
+    }
+
+    private var positionHasShifted: Bool {
+        guard let now = smoothedNoseY, let calibrated = baseline.neutralNoseY else { return false }
+        return abs(now - calibrated) > setupShift
+    }
+
+    private mutating func evaluate(at time: TimeInterval) -> Assessment {
         var severities: [PoseMetric: Double] = [:]
         var stable = true
         for metric in PoseMetric.allCases {
@@ -401,6 +455,9 @@ struct PostureAnalyzer {
             weight = 1
         }
         lastTime = time
+        if let noseY = metrics.noseY {
+            smoothedNoseY = smoothedNoseY.map { $0 + (noseY - $0) * weight } ?? noseY
+        }
         for metric in PoseMetric.allCases {
             guard let value = metrics.value(metric) else {
                 // Not seen this frame: forget it, so a stale value never drives a warning.

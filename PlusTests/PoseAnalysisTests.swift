@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import Testing
 
 @testable import DorsoCore
@@ -262,5 +263,73 @@ struct PostureAnalyzerTests {
         let strict = PostureAnalyzer(baseline: baseline(), deadZone: 0).thresholds(for: .headHeight)?.enter ?? 0
         let relaxed = PostureAnalyzer(baseline: baseline(), deadZone: 0.4).thresholds(for: .headHeight)?.enter ?? 0
         #expect(strict < relaxed)
+    }
+}
+
+@Suite("Resting and setup changes")
+struct RestingAndSetupTests {
+    private func baseline() -> SkeletonBaseline {
+        var slouch = Body()
+        slouch.nose.y = 0.5
+        slouch.leftEye.y = 0.55
+        slouch.rightEye.y = 0.55
+        return SkeletonBaseline.make(neutral: [Body().metrics], looking: [Body().metrics], slouched: [slouch.metrics])
+            ?? SkeletonBaseline()
+    }
+
+    @Test func lyingOnOneSideNeverWarns() {
+        var analyzer = PostureAnalyzer(baseline: baseline(), deadZone: 0.08)
+        // Whole body rotated ~60°: shoulders and eyes far from level.
+        let angle = 1.05
+        func rotate(_ p: CGPoint) -> CGPoint {
+            let dx = Double(p.x - 0.5)
+            let dy = Double(p.y - 0.5)
+            return CGPoint(x: 0.5 + dx * cos(angle) - dy * sin(angle), y: 0.5 + dx * sin(angle) + dy * cos(angle))
+        }
+        var lying = Body()
+        lying.nose = rotate(lying.nose)
+        lying.leftEye = rotate(lying.leftEye)
+        lying.rightEye = rotate(lying.rightEye)
+        lying.leftShoulder = rotate(lying.leftShoulder)
+        lying.rightShoulder = rotate(lying.rightShoulder)
+        var last = analyzer.assess(lying.metrics, at: 0)
+        for i in 1..<30 { last = analyzer.assess(lying.metrics, at: Double(i) / 10) }
+        #expect(last.isBad == false)
+    }
+
+    @Test func endlessWarningFromAMovedPositionBecomesSetupChanged() {
+        var analyzer = PostureAnalyzer(baseline: baseline(), deadZone: 0.08)
+        analyzer.setupSuspicionTime = 5
+        // Head dropped relative to the shoulders and the whole body far lower in the frame.
+        var moved = Body().shifted(dy: -0.25)
+        moved.nose.y -= 0.08
+        moved.leftEye.y -= 0.08
+        moved.rightEye.y -= 0.08
+        var last = analyzer.assess(moved.metrics, at: 0)
+        #expect(last.issue == .headDropped)
+        for i in 1...70 { last = analyzer.assess(moved.metrics, at: Double(i) / 10) }
+        #expect(last.issue == .setupChanged)
+        #expect(last.severity == 0)  // card, but no blur
+    }
+
+    @Test func aRealSlouchInPlaceStaysASlouch() {
+        var analyzer = PostureAnalyzer(baseline: baseline(), deadZone: 0.08)
+        analyzer.setupSuspicionTime = 5
+        var slouch = Body()
+        slouch.nose.y = 0.5
+        slouch.leftEye.y = 0.55
+        slouch.rightEye.y = 0.55
+        var last = analyzer.assess(slouch.metrics, at: 0)
+        for i in 1...70 { last = analyzer.assess(slouch.metrics, at: Double(i) / 10) }
+        #expect(last.issue == .headDropped)
+    }
+
+    @Test func setupChangedTimeIsNotCountedAsSlouching() {
+        var state = PostureMonitoringState()
+        state.isCurrentlySlouching = true
+        state.currentIssue = .setupChanged
+        let reading = PostureReading(timestamp: Date(), isBadPosture: true, severity: 0, issue: .setupChanged)
+        let result = PostureEngine.processReading(reading, state: state, config: PostureConfig())
+        #expect(result.effects.contains(.trackAnalytics(interval: 0.1, isSlouching: false)))
     }
 }

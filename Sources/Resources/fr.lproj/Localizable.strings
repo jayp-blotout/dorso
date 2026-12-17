@@ -258,6 +258,8 @@
 "coaching.lookingDown.hint" = "Placez l'écran à hauteur des yeux, ou reculez";
 "coaching.headTiltedDown.title" = "Votre tête est penchée vers le bas";
 "coaching.headTiltedDown.hint" = "Relevez le menton vers l'écran";
+"coaching.setupChanged.title" = "Votre installation semble différente";
+"coaching.setupChanged.hint" = "Recalibrez ou choisissez un autre bureau dans la barre des menus";
 "coaching.recovered.title" = "C'est ça";
 "coaching.recovered.hint" = "Belle posture";
 "coaching.away.title" = "En pause pendant votre absence";
