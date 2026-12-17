@@ -55,8 +55,13 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
     // Overlay windows and blur
     var windows: [NSWindow] = []
     var blurViews: [NSVisualEffectView] = []
-    var currentBlurRadius: Int32 = 0
-    var targetBlurRadius: Int32 = 0
+    /// Blur strength 0...1, eased gently in and quickly out.
+    var blurRamp = SpringRamp(riseTime: 1.6, fallTime: 0.45)
+    /// Last radius sent to the window server, so unchanged frames skip the call.
+    var appliedBlurRadius: Int32 = -1
+    /// Runs only while the blur or warning overlay is moving.
+    var overlayAnimationTimer: Timer?
+    var lastOverlayFrameTime: TimeInterval?
 
     // Warning overlay (alternative to blur)
     var warningOverlayManager = WarningOverlayManager()
@@ -353,12 +358,6 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         setupObservers()
-
-        Timer.scheduledTimer(withTimeInterval: 0.033, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                self?.updateBlur()
-            }
-        }
 
         if isMarketingMode {
             AnalyticsManager.shared.injectMarketingData()

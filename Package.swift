@@ -1,4 +1,5 @@
 // swift-tools-version:5.9
+import Foundation
 import PackageDescription
 
 let package = Package(
@@ -42,7 +43,7 @@ let package = Package(
             dependencies: ["DorsoCore"],
             path: "Sources/App"
         ),
-        // Test target
+        // XCTest suite (needs Xcode)
         .testTarget(
             name: "DorsoTests",
             dependencies: [
@@ -51,5 +52,17 @@ let package = Package(
             ],
             path: "Tests"
         ),
+        // Swift Testing suite for Dorso+ logic (runs with the Command Line Tools alone)
+        .testTarget(
+            name: "DorsoPlusTests",
+            dependencies: ["DorsoCore"],
+            path: "PlusTests"
+        ),
     ]
 )
+
+// The Command Line Tools ship Swift Testing but not XCTest. Without Xcode, run
+// `DORSO_SKIP_XCTEST=1 swift test` to build and run only DorsoPlusTests.
+if ProcessInfo.processInfo.environment["DORSO_SKIP_XCTEST"] != nil {
+    package.targets.removeAll { $0.name == "DorsoTests" }
+}

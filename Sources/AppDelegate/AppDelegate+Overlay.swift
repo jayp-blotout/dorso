@@ -44,9 +44,9 @@ extension AppDelegate {
         windows.removeAll()
         blurViews.removeAll()
         // New blur views start at alpha 0 and fresh window numbers carry no CGS
-        // blur; reset the ramp so updateBlur repaints instead of skipping when
-        // currentBlurRadius == targetBlurRadius.
-        currentBlurRadius = 0
+        // blur; restart the ramp from 0 so the next frame animates them back up.
+        blurRamp.reset(to: 0)
+        appliedBlurRadius = -1
         withAccessoryActivationPolicy {
             setupOverlayWindows()
 
@@ -55,26 +55,14 @@ extension AppDelegate {
                 warningOverlayManager.rebuildOverlayWindows()
             }
         }
+        updateBlur()
     }
 
     func clearBlur() {
-        targetBlurRadius = 0
-        currentBlurRadius = 0
-
-        for blurView in blurViews {
-            blurView.alphaValue = 0
-        }
-
-        #if !APP_STORE
-            if let getConnectionID = cgsMainConnectionID,
-                let setBlurRadius = cgsSetWindowBackgroundBlurRadius
-            {
-                let cid = getConnectionID()
-                for window in windows {
-                    _ = setBlurRadius(cid, UInt32(window.windowNumber), 0)
-                }
-            }
-        #endif
+        blurRamp.reset(to: 0)
+        appliedBlurRadius = -1
+        applyBlur()
+        stopOverlayAnimationIfSettled()
     }
 
     func switchWarningMode() {
@@ -82,15 +70,7 @@ extension AppDelegate {
 
         syncWarningOverlaySettings()
 
-        warningOverlayManager.currentIntensity = 0
-        warningOverlayManager.targetIntensity = 0
-        for view in warningOverlayManager.overlayViews {
-            if let glowView = view as? GlowOverlayView {
-                glowView.intensity = 0
-            } else if let borderView = view as? BorderOverlayView {
-                borderView.intensity = 0
-            }
-        }
+        warningOverlayManager.reset(to: 0)
 
         for window in warningOverlayManager.windows {
             window.orderOut(nil)
@@ -109,53 +89,82 @@ extension AppDelegate {
         warningOverlayManager.updateColor(color)
     }
 
+    /// Points the blur and warning overlay at the current posture state and
+    /// starts the animation if either has somewhere to go. Cheap when nothing
+    /// changed, so every store transition calls it.
     func updateBlur() {
-        let privacyBlurIntensity: CGFloat = isCurrentlyAway ? 1.0 : 0.0
+        // Only an active session warns; a paused or disabled app shows nothing.
+        let isActive = trackingStore.withState { $0.effectiveAppState.isActive }
+        let privacyBlur: Double = isActive && isCurrentlyAway ? 1 : 0
+        let postureIntensity = isActive ? Double(postureWarningIntensity) : 0
 
         switch activeWarningMode {
         case .blur:
-            let combinedIntensity = max(privacyBlurIntensity, postureWarningIntensity)
-            targetBlurRadius = Int32(combinedIntensity * 64)
+            blurRamp.target = max(privacyBlur, postureIntensity)
             warningOverlayManager.targetIntensity = 0
         case .none:
-            targetBlurRadius = Int32(privacyBlurIntensity * 64)
+            blurRamp.target = privacyBlur
             warningOverlayManager.targetIntensity = 0
         case .glow, .border, .solid:
-            targetBlurRadius = Int32(privacyBlurIntensity * 64)
-            warningOverlayManager.targetIntensity = postureWarningIntensity
+            blurRamp.target = privacyBlur
+            warningOverlayManager.targetIntensity = CGFloat(postureIntensity)
         }
 
-        // Skip work if nothing is changing
-        let blurNeedsUpdate = currentBlurRadius != targetBlurRadius
-        let overlayNeedsUpdate = warningOverlayManager.currentIntensity != warningOverlayManager.targetIntensity
-        guard blurNeedsUpdate || overlayNeedsUpdate else { return }
+        startOverlayAnimationIfNeeded()
+    }
 
-        warningOverlayManager.updateWarning()
+    private func startOverlayAnimationIfNeeded() {
+        guard overlayAnimationTimer == nil else { return }
+        guard !blurRamp.isSettled || !warningOverlayManager.isSettled else { return }
 
-        if currentBlurRadius < targetBlurRadius {
-            currentBlurRadius = min(currentBlurRadius + 1, targetBlurRadius)
-        } else if currentBlurRadius > targetBlurRadius {
-            currentBlurRadius = max(currentBlurRadius - 3, targetBlurRadius)
+        lastOverlayFrameTime = nil
+        let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stepOverlayAnimation() }
         }
+        timer.tolerance = 1.0 / 240.0
+        // .common keeps it animating while a menu is open or a window resizes.
+        RunLoop.main.add(timer, forMode: .common)
+        overlayAnimationTimer = timer
+    }
 
-        let normalizedBlur = CGFloat(currentBlurRadius) / 64.0
-        let visualEffectAlpha = min(1.0, sqrt(normalizedBlur) * 1.2)
+    private func stepOverlayAnimation() {
+        let now = ProcessInfo.processInfo.systemUptime
+        let elapsed = lastOverlayFrameTime.map { now - $0 } ?? (1.0 / 60.0)
+        lastOverlayFrameTime = now
+
+        blurRamp.advance(by: elapsed)
+        warningOverlayManager.advance(by: elapsed)
+        applyBlur()
+        stopOverlayAnimationIfSettled()
+    }
+
+    private func stopOverlayAnimationIfSettled() {
+        guard blurRamp.isSettled, warningOverlayManager.isSettled else { return }
+        overlayAnimationTimer?.invalidate()
+        overlayAnimationTimer = nil
+        lastOverlayFrameTime = nil
+    }
+
+    /// Pushes the ramp's current value to every blur window.
+    private func applyBlur() {
+        let blur = blurRamp.value
+        let radius = Int32((blur * 64).rounded())
+        let visualEffectAlpha = CGFloat(min(1.0, sqrt(blur) * 1.2))
 
         #if APP_STORE
             for blurView in blurViews {
                 blurView.alphaValue = visualEffectAlpha
             }
         #else
-            if useCompatibilityMode {
-                for blurView in blurViews {
-                    blurView.alphaValue = visualEffectAlpha
-                }
-            } else if let getConnectionID = cgsMainConnectionID,
+            if !useCompatibilityMode,
+                let getConnectionID = cgsMainConnectionID,
                 let setBlurRadius = cgsSetWindowBackgroundBlurRadius
             {
+                // The window server only takes whole radii; skip frames that round the same.
+                guard radius != appliedBlurRadius else { return }
                 let cid = getConnectionID()
                 for window in windows {
-                    _ = setBlurRadius(cid, UInt32(window.windowNumber), currentBlurRadius)
+                    _ = setBlurRadius(cid, UInt32(window.windowNumber), radius)
                 }
             } else {
                 for blurView in blurViews {
@@ -163,5 +172,6 @@ extension AppDelegate {
                 }
             }
         #endif
+        appliedBlurRadius = radius
     }
 }

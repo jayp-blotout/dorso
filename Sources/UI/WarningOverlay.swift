@@ -365,8 +365,14 @@ extension NSScreen {
 class WarningOverlayManager {
     var windows: [NSWindow] = []
     var overlayViews: [NSView] = []
-    var currentIntensity: CGFloat = 0.0
-    var targetIntensity: CGFloat = 0.0
+    /// Rises a little faster than the blur and clears almost at once on good posture.
+    private var ramp = SpringRamp(riseTime: 0.5, fallTime: 0.18)
+    var currentIntensity: CGFloat { CGFloat(ramp.value) }
+    var targetIntensity: CGFloat {
+        get { CGFloat(ramp.target) }
+        set { ramp.target = Double(newValue) }
+    }
+    var isSettled: Bool { ramp.isSettled }
     var mode: WarningMode = .glow
     var warningColor: NSColor = WarningDefaults.color
     var useFullScreenOverlay = false
@@ -420,22 +426,28 @@ class WarningOverlayManager {
         }
         windows.removeAll()
         overlayViews.removeAll()
-        // New views start at intensity 0; reset the ramp so updateWarning
-        // repaints them instead of skipping when currentIntensity == targetIntensity.
-        currentIntensity = 0
+        // New views start at intensity 0; restart the ramp from there so the
+        // next advance animates them up to the target.
+        let target = ramp.target
+        ramp.reset(to: 0)
+        ramp.target = target
         setupOverlayWindows()
     }
 
-    func updateWarning() {
-        // Smooth transition - faster ramp up than blur
-        let step: CGFloat = 0.05
-        if currentIntensity < targetIntensity {
-            currentIntensity = min(currentIntensity + step, targetIntensity)
-        } else if currentIntensity > targetIntensity {
-            // Near-instant recovery - clear immediately when posture is good
-            currentIntensity = max(currentIntensity - 0.5, targetIntensity)
-        }
+    /// Moves the intensity toward the target by `elapsed` seconds and repaints.
+    func advance(by elapsed: TimeInterval) {
+        ramp.advance(by: elapsed)
+        applyIntensity()
+    }
 
+    /// Jumps straight to `intensity` (e.g. clearing on pause) and repaints.
+    func reset(to intensity: CGFloat) {
+        ramp.reset(to: Double(intensity))
+        applyIntensity()
+    }
+
+    private func applyIntensity() {
+        let currentIntensity = self.currentIntensity
         for view in overlayViews {
             if let glowView = view as? GlowOverlayView {
                 glowView.intensity = currentIntensity

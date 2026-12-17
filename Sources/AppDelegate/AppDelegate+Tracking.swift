@@ -31,6 +31,9 @@ extension AppDelegate {
         } else if oldTrackingState.manualSource != newTrackingState.manualSource {
             syncDetectorToState()
         }
+        // Every store change can move the blur target; the animation only runs
+        // while something is actually changing.
+        updateBlur()
     }
 
     private func handleStateTransition(from oldState: AppState, to newState: AppState) {
@@ -40,8 +43,7 @@ extension AppDelegate {
         syncDetectorToState()
         if !newState.isActive {
             clearBlur()
-            warningOverlayManager.targetIntensity = 0
-            warningOverlayManager.updateWarning()
+            warningOverlayManager.reset(to: 0)
         }
         if newState == .monitoring {
             applyActiveSettingsProfile()

@@ -9,7 +9,7 @@ SWIFTLINT_SHA256="c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-PATHS=(Sources Tests Package.swift)
+PATHS=(Sources Tests PlusTests Package.swift)
 
 if [ "${1:-}" = "--fix" ]; then
     swift format format --in-place --recursive --parallel "${PATHS[@]}"
