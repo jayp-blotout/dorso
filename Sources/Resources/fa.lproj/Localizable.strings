@@ -247,3 +247,17 @@
 "calibration.desk.hint.new" = "پشت میز متفاوتی هستید؟ برای ذخیره به‌عنوان میز جدید، {N} را فشار دهید";
 "calibration.desk.hint.newSelected" = "در حال ذخیره به‌عنوان میز جدید. برای بازگردانی، {N} را فشار دهید";
 "calibration.desk.keysHint" = "جابه‌جایی با {↑}{↓}   انتخاب با {↩}   لغو با {Esc}";
+"coaching.headDropped.title" = "سرتان پایین افتاده";
+"coaching.headDropped.hint" = "چانه را بالا بیاورید و گردن را بکشید";
+"coaching.leaningIn.title" = "به سمت صفحه خم شده‌اید";
+"coaching.leaningIn.hint" = "عقب بنشینید و به صندلی تکیه دهید";
+"coaching.shouldersUneven.title" = "شانه‌هایتان هم‌تراز نیستند";
+"coaching.shouldersUneven.hint" = "صاف بنشینید، با شانه‌های هم‌سطح";
+"coaching.lookingDown.title" = "مدتی است به پایین نگاه می‌کنید";
+"coaching.lookingDown.hint" = "صفحه را هم‌سطح چشم بیاورید یا عقب بنشینید";
+"coaching.headTiltedDown.title" = "سرتان به پایین خم شده";
+"coaching.headTiltedDown.hint" = "چانه را به سمت صفحه بالا بیاورید";
+"coaching.recovered.title" = "همین است";
+"coaching.recovered.hint" = "حالت بدن عالی";
+"coaching.away.title" = "تا برگشتن شما متوقف شده";
+"coaching.away.hint" = "برای ادامه، صفحه‌کلید یا ترک‌پد را لمس کنید";

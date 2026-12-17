@@ -247,3 +247,17 @@
 "calibration.desk.hint.new" = "À un autre poste? Appuyez sur {N} pour l'enregistrer comme nouveau";
 "calibration.desk.hint.newSelected" = "Enregistrement comme nouveau poste. Appuyez sur {N} pour annuler";
 "calibration.desk.keysHint" = "{↑}{↓} pour naviguer   {↩} pour choisir   {Esc} pour annuler";
+"coaching.headDropped.title" = "Votre tête s'affaisse";
+"coaching.headDropped.hint" = "Relevez le menton et allongez la nuque";
+"coaching.leaningIn.title" = "Vous vous penchez vers l'écran";
+"coaching.leaningIn.hint" = "Reculez et laissez la chaise vous soutenir";
+"coaching.shouldersUneven.title" = "Vos épaules ne sont pas alignées";
+"coaching.shouldersUneven.hint" = "Asseyez-vous bien droit, les deux épaules à la même hauteur";
+"coaching.lookingDown.title" = "Vous regardez vers le bas depuis un moment";
+"coaching.lookingDown.hint" = "Placez l'écran à hauteur des yeux, ou reculez";
+"coaching.headTiltedDown.title" = "Votre tête est penchée vers le bas";
+"coaching.headTiltedDown.hint" = "Relevez le menton vers l'écran";
+"coaching.recovered.title" = "C'est ça";
+"coaching.recovered.hint" = "Belle posture";
+"coaching.away.title" = "En pause pendant votre absence";
+"coaching.away.hint" = "Touchez le clavier ou le trackpad pour reprendre";

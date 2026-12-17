@@ -500,7 +500,9 @@ extension AirPodsPostureDetector {
         let reading = PostureReading(
             timestamp: Date(),
             isBadPosture: isBadPosture,
-            severity: severity
+            severity: severity,
+            // Head angle is all AirPods sense; they can't see shoulders.
+            issue: isBadPosture ? .headTiltedDown : nil
         )
 
         onPostureReading?(reading)

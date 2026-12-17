@@ -247,3 +247,17 @@
 "calibration.desk.hint.new" = "在其他工位？按 {N} 将其保存为新工位";
 "calibration.desk.hint.newSelected" = "将保存为新工位。按 {N} 撤销";
 "calibration.desk.keysHint" = "{↑}{↓} 移动   {↩} 选择   {Esc} 取消";
+"coaching.headDropped.title" = "头在往下垂";
+"coaching.headDropped.hint" = "抬起下巴，伸展颈部";
+"coaching.leaningIn.title" = "你正凑向屏幕";
+"coaching.leaningIn.hint" = "往后坐，让椅子支撑你";
+"coaching.shouldersUneven.title" = "你的肩膀一高一低";
+"coaching.shouldersUneven.hint" = "坐正，让双肩保持水平";
+"coaching.lookingDown.title" = "你低头有一会儿了";
+"coaching.lookingDown.hint" = "把屏幕抬到与眼睛平齐，或者往后坐";
+"coaching.headTiltedDown.title" = "你的头向下倾斜了";
+"coaching.headTiltedDown.hint" = "把下巴抬向屏幕";
+"coaching.recovered.title" = "就是这样";
+"coaching.recovered.hint" = "姿势很棒";
+"coaching.away.title" = "你不在时已暂停";
+"coaching.away.hint" = "触碰键盘或触控板即可继续";

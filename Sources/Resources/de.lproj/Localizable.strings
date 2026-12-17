@@ -247,3 +247,17 @@
 "calibration.desk.hint.new" = "An einem anderen Arbeitsplatz? Drücken Sie {N}, um ihn neu zu speichern";
 "calibration.desk.hint.newSelected" = "Wird als neuer Arbeitsplatz gespeichert. {N} drücken zum Rückgängigmachen";
 "calibration.desk.keysHint" = "{↑}{↓} bewegen   {↩} auswählen   {Esc} abbrechen";
+"coaching.headDropped.title" = "Ihr Kopf sinkt nach unten";
+"coaching.headDropped.hint" = "Heben Sie das Kinn und strecken Sie den Nacken";
+"coaching.leaningIn.title" = "Sie lehnen sich zum Bildschirm vor";
+"coaching.leaningIn.hint" = "Lehnen Sie sich zurück und lassen Sie sich vom Stuhl stützen";
+"coaching.shouldersUneven.title" = "Ihre Schultern sind schief";
+"coaching.shouldersUneven.hint" = "Sitzen Sie gerade, beide Schultern auf gleicher Höhe";
+"coaching.lookingDown.title" = "Sie schauen schon länger nach unten";
+"coaching.lookingDown.hint" = "Stellen Sie den Bildschirm auf Augenhöhe oder lehnen Sie sich zurück";
+"coaching.headTiltedDown.title" = "Ihr Kopf ist nach unten geneigt";
+"coaching.headTiltedDown.hint" = "Heben Sie das Kinn in Richtung Bildschirm";
+"coaching.recovered.title" = "Genau so";
+"coaching.recovered.hint" = "Tolle Haltung";
+"coaching.away.title" = "Pausiert, während Sie weg sind";
+"coaching.away.hint" = "Berühren Sie Tastatur oder Trackpad, um fortzufahren";

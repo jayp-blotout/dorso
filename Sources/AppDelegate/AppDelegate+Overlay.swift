@@ -100,7 +100,7 @@ extension AppDelegate {
 
         switch activeWarningMode {
         case .blur:
-            blurRamp.target = max(privacyBlur, postureIntensity)
+            blurRamp.target = max(privacyBlur, Self.decisiveBlur(postureIntensity))
             warningOverlayManager.targetIntensity = 0
         case .none:
             blurRamp.target = privacyBlur
@@ -111,6 +111,48 @@ extension AppDelegate {
         }
 
         startOverlayAnimationIfNeeded()
+        updateCoaching(isActive: isActive)
+    }
+
+    /// Faint blur is the worst kind for the eyes: readable enough to keep working,
+    /// blurry enough that focus keeps hunting. Any warning starts clearly blurred
+    /// and still scales with how bad the posture is.
+    static let minimumWarningBlur = 0.35
+
+    static func decisiveBlur(_ intensity: Double) -> Double {
+        intensity > 0 ? minimumWarningBlur + (1 - minimumWarningBlur) * min(1, intensity) : 0
+    }
+
+    /// Shows what is wrong while slouching, "that's it" once fixed, and a note while away.
+    private func updateCoaching(isActive: Bool) {
+        // No overlay windows means no overlay UI (e.g. headless tests).
+        guard !windows.isEmpty else { return }
+        let (isSlouching, issue) = trackingStore.withState {
+            ($0.monitoringState.isCurrentlySlouching, $0.monitoringState.currentIssue)
+        }
+        let message: CoachingMessage?
+        if !isActive {
+            message = nil
+        } else if isCurrentlyAway, blurWhenAway {
+            message = .away
+        } else if isSlouching, let issue, activeWarningMode != .none {
+            message = .issue(issue)
+        } else if case .issue = coachingHUD.message {
+            message = .recovered
+        } else if coachingHUD.message == .recovered {
+            return  // let the confirmation time out on its own
+        } else {
+            message = nil
+        }
+
+        guard let message else {
+            coachingHUD.hide()
+            return
+        }
+        if !coachingHUD.hasWindow {
+            withAccessoryActivationPolicy { coachingHUD.prepareWindow() }
+        }
+        coachingHUD.show(message)
     }
 
     private func startOverlayAnimationIfNeeded() {

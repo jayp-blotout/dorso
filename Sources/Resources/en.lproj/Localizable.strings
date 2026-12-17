@@ -247,3 +247,17 @@
 "calibration.desk.hint.new" = "At a different desk? Press {N} to save it as a new one";
 "calibration.desk.hint.newSelected" = "Saving as a new desk. Press {N} to undo";
 "calibration.desk.keysHint" = "{↑}{↓} to move   {↩} to select   {Esc} to cancel";
+"coaching.headDropped.title" = "Your head is dropping";
+"coaching.headDropped.hint" = "Lift your chin and lengthen your neck";
+"coaching.leaningIn.title" = "You're leaning into the screen";
+"coaching.leaningIn.hint" = "Sit back and let the chair support you";
+"coaching.shouldersUneven.title" = "Your shoulders are uneven";
+"coaching.shouldersUneven.hint" = "Sit square, with both shoulders level";
+"coaching.lookingDown.title" = "You've been looking down a while";
+"coaching.lookingDown.hint" = "Raise your screen to eye level, or sit back";
+"coaching.headTiltedDown.title" = "Your head is tilted down";
+"coaching.headTiltedDown.hint" = "Bring your chin up toward the screen";
+"coaching.recovered.title" = "That's it";
+"coaching.recovered.hint" = "Great posture";
+"coaching.away.title" = "Paused while you're away";
+"coaching.away.hint" = "Touch the keyboard or trackpad to resume";

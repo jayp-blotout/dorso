@@ -8,6 +8,8 @@ struct PostureMonitoringState: Equatable {
     var isCurrentlyAway: Bool = false
     var badPostureStartTime: Date? = nil
     var postureWarningIntensity: CGFloat = 0
+    /// What the current warning is about; nil while posture is good.
+    var currentIssue: PostureIssue? = nil
 
     mutating func reset() {
         consecutiveBadFrames = 0
@@ -16,6 +18,7 @@ struct PostureMonitoringState: Equatable {
         isCurrentlyAway = false
         badPostureStartTime = nil
         postureWarningIntensity = 0
+        currentIssue = nil
     }
 }
 
@@ -134,6 +137,8 @@ struct PostureEngine {
                     let clampedSeverity = min(1.0, max(0.0, reading.severity))
                     let adjustedSeverity = pow(clampedSeverity, 1.0 / intensity)
                     newState.postureWarningIntensity = CGFloat(adjustedSeverity)
+                    // Keep the last named issue through readings that don't name one.
+                    newState.currentIssue = reading.issue ?? newState.currentIssue
                 }
             }
         } else {
@@ -141,6 +146,7 @@ struct PostureEngine {
             newState.consecutiveBadFrames = 0
             newState.badPostureStartTime = nil
             newState.postureWarningIntensity = 0
+            newState.currentIssue = nil
 
             // Transition back to good posture
             if newState.consecutiveGoodFrames >= config.goodFrameThreshold && newState.isCurrentlySlouching {
