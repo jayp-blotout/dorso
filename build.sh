@@ -34,6 +34,7 @@ if [ -z "${SDKROOT:-}" ] && [[ "$(xcode-select -p 2>/dev/null)" == *CommandLineT
     CLT_SDK="/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk"
     if [ -d "$CLT_SDK" ]; then
         export SDKROOT="$CLT_SDK"
+        CLT_SDK_FALLBACK=true
         echo "Command Line Tools detected; building against $(basename "$CLT_SDK")"
     fi
 fi
@@ -118,7 +119,14 @@ else
     # SwiftPM uses one Products folder for every arch, so the x86 build would
     # overwrite the arm64 binary.
     for ARCH in arm64 x86_64; do
-        swift build -c release --arch "$ARCH" --product Dorso "${SWIFT_BUILD_FLAGS[@]}"
+        if ! swift build -c release --arch "$ARCH" --product Dorso "${SWIFT_BUILD_FLAGS[@]}"; then
+            # The Command Line Tools fallback SDK has no Intel slice; with Xcode this still fails.
+            if [ "$ARCH" = x86_64 ] && [ "${CLT_SDK_FALLBACK:-false}" = true ]; then
+                echo -e "${YELLOW}Intel slice unavailable without Xcode; building Apple Silicon only${NC}"
+                continue
+            fi
+            exit 1
+        fi
         ARCH_BINARY="$(swift build -c release --arch "$ARCH" --show-bin-path)/Dorso"
         if [ ! -f "$ARCH_BINARY" ]; then
             echo -e "${RED}Error: Expected SwiftPM binary not found at $ARCH_BINARY${NC}"
@@ -127,13 +135,15 @@ else
         cp "$ARCH_BINARY" "$MACOS_DIR/${APP_NAME}_${ARCH/x86_64/x86}"
     done
 
-    # Create universal binary
-    lipo -create -output "$MACOS_DIR/$APP_NAME" \
-        "$MACOS_DIR/${APP_NAME}_arm64" \
-        "$MACOS_DIR/${APP_NAME}_x86"
-
-    # Clean up
-    rm "$MACOS_DIR/${APP_NAME}_arm64" "$MACOS_DIR/${APP_NAME}_x86"
+    # Universal binary when both slices built, otherwise the Apple Silicon one alone
+    if [ -f "$MACOS_DIR/${APP_NAME}_x86" ]; then
+        lipo -create -output "$MACOS_DIR/$APP_NAME" \
+            "$MACOS_DIR/${APP_NAME}_arm64" \
+            "$MACOS_DIR/${APP_NAME}_x86"
+        rm "$MACOS_DIR/${APP_NAME}_arm64" "$MACOS_DIR/${APP_NAME}_x86"
+    else
+        mv "$MACOS_DIR/${APP_NAME}_arm64" "$MACOS_DIR/$APP_NAME"
+    fi
 fi
 
 # Embed Sparkle.framework (direct-distribution builds only)
