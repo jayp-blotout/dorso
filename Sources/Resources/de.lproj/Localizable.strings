@@ -58,6 +58,7 @@
 "warningMode.glow" = "Leuchten";
 "warningMode.border" = "Rahmen";
 "warningMode.solid" = "Vollton";
+"warningMode.dim" = "Abdunkeln";
 "warningMode.none" = "Keine";
 
 // MARK: - Detection Mode (Models.swift)

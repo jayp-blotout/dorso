@@ -312,6 +312,9 @@ class SolidOverlayView: NSView {
         }
     }
 
+    /// Opacity at full intensity.
+    var maxAlpha: CGFloat = 0.95
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setupLayer()
@@ -345,7 +348,6 @@ class SolidOverlayView: NSView {
 
         lastDrawnIntensity = intensity
 
-        let maxAlpha: CGFloat = 0.95
         let alpha = intensity * maxAlpha
         colorLayer.backgroundColor = warningColor.withAlphaComponent(alpha).cgColor
     }
@@ -407,6 +409,12 @@ class WarningOverlayManager {
                 let view = SolidOverlayView(frame: NSRect(origin: .zero, size: frame.size))
                 view.warningColor = warningColor
                 overlayView = view
+            case .dim:
+                let view = SolidOverlayView(frame: NSRect(origin: .zero, size: frame.size))
+                view.warningColor = .black
+                // A signal, not a wall: the screen stays readable at full intensity.
+                view.maxAlpha = 0.65
+                overlayView = view
             case .blur, .none:
                 // Blur is handled separately in AppDelegate, none has no visual
                 overlayView = NSView(frame: NSRect(origin: .zero, size: frame.size))
@@ -461,6 +469,7 @@ class WarningOverlayManager {
 
     func updateColor(_ color: NSColor) {
         warningColor = color
+        guard mode.hasWarningColor else { return }
         for view in overlayViews {
             if let glowView = view as? GlowOverlayView {
                 glowView.warningColor = color

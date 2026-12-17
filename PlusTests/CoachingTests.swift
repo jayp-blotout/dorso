@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import DorsoCore
@@ -36,5 +37,23 @@ struct CoachingMessageTests {
             #expect(!message.title.hasPrefix("coaching."))
             #expect(!message.hint.hasPrefix("coaching."))
         }
+    }
+}
+
+@Suite("Dim warning")
+struct DimWarningTests {
+    @Test func dimIsAnOverlayModeWithoutColour() {
+        #expect(WarningMode.dim.usesWarningOverlay)
+        #expect(WarningMode.dim.hasWarningColor == false)
+        #expect(WarningMode.glow.hasWarningColor)
+    }
+
+    @Test func dimIsLocalized() {
+        #expect(!WarningMode.dim.displayName.hasPrefix("warningMode."))
+    }
+
+    @Test func decodesAlongsideTheOriginalModes() throws {
+        let data = try JSONEncoder().encode(WarningMode.dim)
+        #expect(try JSONDecoder().decode(WarningMode.self, from: data) == .dim)
     }
 }

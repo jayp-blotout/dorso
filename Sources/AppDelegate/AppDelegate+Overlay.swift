@@ -111,6 +111,10 @@ extension AppDelegate {
         case .glow, .border, .solid:
             blurRamp.target = privacyBlur
             warningOverlayManager.targetIntensity = CGFloat(postureIntensity)
+        case .dim:
+            // Like blur, a faint dim is easy to miss: start clearly dimmed.
+            blurRamp.target = privacyBlur
+            warningOverlayManager.targetIntensity = CGFloat(Self.decisiveBlur(postureIntensity))
         }
 
         startOverlayAnimationIfNeeded()

@@ -58,6 +58,7 @@
 "warningMode.glow" = "光晕";
 "warningMode.border" = "边框";
 "warningMode.solid" = "全屏";
+"warningMode.dim" = "变暗";
 "warningMode.none" = "无";
 
 // MARK: - Detection Mode (Models.swift)

@@ -58,6 +58,7 @@
 "warningMode.glow" = "Halo";
 "warningMode.border" = "Bordure";
 "warningMode.solid" = "Plein";
+"warningMode.dim" = "Assombrir";
 "warningMode.none" = "Aucun";
 
 // MARK: - Detection Mode (Models.swift)

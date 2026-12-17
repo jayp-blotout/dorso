@@ -204,20 +204,29 @@ final class ModelsTests: XCTestCase {
         XCTAssertFalse(WarningMode.none.usesWarningOverlay)
     }
 
+    func testDimUsesWarningOverlayWithoutAColor() {
+        XCTAssertTrue(WarningMode.dim.usesWarningOverlay)
+        XCTAssertFalse(WarningMode.dim.hasWarningColor)
+        XCTAssertTrue(WarningMode.solid.hasWarningColor)
+        XCTAssertFalse(WarningMode.blur.hasWarningColor)
+    }
+
     func testWarningModeRawValues() {
         XCTAssertEqual(WarningMode.blur.rawValue, "blur")
         XCTAssertEqual(WarningMode.glow.rawValue, "glow")
         XCTAssertEqual(WarningMode.border.rawValue, "border")
         XCTAssertEqual(WarningMode.solid.rawValue, "solid")
+        XCTAssertEqual(WarningMode.dim.rawValue, "dim")
         XCTAssertEqual(WarningMode.none.rawValue, "none")
     }
 
     func testWarningModeCaseIterable() {
-        XCTAssertEqual(WarningMode.allCases.count, 5)
+        XCTAssertEqual(WarningMode.allCases.count, 6)
         XCTAssertTrue(WarningMode.allCases.contains(.blur))
         XCTAssertTrue(WarningMode.allCases.contains(.glow))
         XCTAssertTrue(WarningMode.allCases.contains(.border))
         XCTAssertTrue(WarningMode.allCases.contains(.solid))
+        XCTAssertTrue(WarningMode.allCases.contains(.dim))
         XCTAssertTrue(WarningMode.allCases.contains(.none))
     }
 

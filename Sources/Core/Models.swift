@@ -135,16 +135,21 @@ enum WarningMode: String, CaseIterable, Codable {
     case glow = "glow"
     case border = "border"
     case solid = "solid"
+    /// Darkens the screen: a clear signal that keeps text sharp, so the eyes never refocus.
+    case dim = "dim"
     case none = "none"
 
     /// Whether this mode uses the WarningOverlayManager for posture warnings.
-    /// Glow, border, and solid use the overlay system; blur and none do not.
+    /// Glow, border, solid and dim use the overlay system; blur and none do not.
     var usesWarningOverlay: Bool {
         switch self {
-        case .glow, .border, .solid: return true
+        case .glow, .border, .solid, .dim: return true
         case .blur, .none: return false
         }
     }
+
+    /// Dim is always black, so it has no colour to pick.
+    var hasWarningColor: Bool { usesWarningOverlay && self != .dim }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()

@@ -98,7 +98,7 @@ extension SettingsView {
 
                     // Color only applies to the drawn warning styles, so the
                     // swatch would be dead weight next to Blur/None
-                    if warningMode.usesWarningOverlay {
+                    if warningMode.hasWarningColor {
                         InlineColorPicker(color: $warningColor)
                             .onChange(of: warningColor) { newValue in
                                 let nsColor = NSColor(newValue)

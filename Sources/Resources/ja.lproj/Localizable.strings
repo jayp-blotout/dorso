@@ -58,6 +58,7 @@
 "warningMode.glow" = "グロー";
 "warningMode.border" = "枠線";
 "warningMode.solid" = "塗りつぶし";
+"warningMode.dim" = "暗く";
 "warningMode.none" = "なし";
 
 // MARK: - Detection Mode (Models.swift)

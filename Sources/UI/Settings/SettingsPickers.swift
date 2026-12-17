@@ -8,7 +8,7 @@ struct CompactWarningStylePicker: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach([WarningMode.blur, .glow, .border, .solid, .none], id: \.self) { mode in
+            ForEach([WarningMode.blur, .dim, .glow, .border, .solid, .none], id: \.self) { mode in
                 Button(action: { selection = mode }) {
                     Text(mode.shortName)
                         .font(.system(size: 10, weight: selection == mode ? .semibold : .regular))
@@ -245,6 +245,7 @@ extension WarningMode {
         case .glow: return L("warningMode.glow")
         case .border: return L("warningMode.border")
         case .solid: return L("warningMode.solid")
+        case .dim: return L("warningMode.dim")
         case .none: return L("warningMode.none")
         }
     }

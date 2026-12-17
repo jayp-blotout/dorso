@@ -58,6 +58,7 @@
 "warningMode.glow" = "Glow";
 "warningMode.border" = "Border";
 "warningMode.solid" = "Solid";
+"warningMode.dim" = "Dim";
 "warningMode.none" = "None";
 
 // MARK: - Detection Mode (Models.swift)

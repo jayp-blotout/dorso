@@ -58,6 +58,7 @@
 "warningMode.glow" = "درخشش";
 "warningMode.border" = "حاشیه";
 "warningMode.solid" = "یکدست";
+"warningMode.dim" = "کم‌نور";
 "warningMode.none" = "هیچ‌کدام";
 
 // MARK: - Detection Mode (Models.swift)

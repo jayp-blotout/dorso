@@ -58,6 +58,7 @@
 "warningMode.glow" = "Brillo";
 "warningMode.border" = "Borde";
 "warningMode.solid" = "Sólido";
+"warningMode.dim" = "Oscurecer";
 "warningMode.none" = "Ninguno";
 
 // MARK: - Detection Mode (Models.swift)
