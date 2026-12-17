@@ -216,6 +216,9 @@
 "analytics.slouchDuration" = "Dauer schlechter Haltung";
 "analytics.slouchEvents" = "Haltungsvorfälle";
 "analytics.last7Days" = "Letzte 7 Tage";
+"analytics.slouchHours" = "Wann Sie zusammensacken";
+"analytics.slouchHours.worst" = "Am meisten sacken Sie gegen %@ zusammen";
+"analytics.slouchHours.empty" = "Ihr stündliches Muster erscheint nach etwas mehr Aufzeichnung";
 
 // MARK: - Onboarding (OnboardingWindow.swift)
 

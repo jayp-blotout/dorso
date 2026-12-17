@@ -216,6 +216,9 @@
 "analytics.slouchDuration" = "Tiempo encorvado";
 "analytics.slouchEvents" = "Episodios de malas posturas";
 "analytics.last7Days" = "Últimos 7 días";
+"analytics.slouchHours" = "Cuándo te encorvas";
+"analytics.slouchHours.worst" = "Te encorvas más alrededor de las %@";
+"analytics.slouchHours.empty" = "Tu patrón por horas aparecerá tras un poco más de seguimiento";
 
 // MARK: - Onboarding (OnboardingWindow.swift)
 

@@ -216,6 +216,9 @@
 "analytics.slouchDuration" = "不良姿势时长";
 "analytics.slouchEvents" = "不良姿势次数";
 "analytics.last7Days" = "最近 7 天";
+"analytics.slouchHours" = "你什么时候容易驼背";
+"analytics.slouchHours.worst" = "你在 %@ 左右最容易驼背";
+"analytics.slouchHours.empty" = "再多记录一段时间后，就会显示你按小时的规律";
 
 // MARK: - Onboarding (OnboardingWindow.swift)
 

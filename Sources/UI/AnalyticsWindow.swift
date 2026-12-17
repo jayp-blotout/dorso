@@ -167,6 +167,8 @@ struct AnalyticsView: View {
                         .stroke(Color.primary.opacity(0.06), lineWidth: 1)
                 )
             }
+
+            SlouchHoursCard(days: manager.getLast7Days())
         }
         .padding(24)
         .frame(width: 580)

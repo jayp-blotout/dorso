@@ -216,6 +216,9 @@
 "analytics.slouchDuration" = "姿勢悪化の時間";
 "analytics.slouchEvents" = "姿勢悪化の回数";
 "analytics.last7Days" = "過去7日間";
+"analytics.slouchHours" = "猫背になりやすい時間";
+"analytics.slouchHours.worst" = "%@ごろに最も猫背になっています";
+"analytics.slouchHours.empty" = "もう少し記録すると、時間帯ごとの傾向が表示されます";
 
 // MARK: - Onboarding (OnboardingWindow.swift)
 

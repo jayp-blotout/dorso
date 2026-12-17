@@ -216,6 +216,9 @@
 "analytics.slouchDuration" = "Durée d'avachissement";
 "analytics.slouchEvents" = "Nombre de mauvaises postures";
 "analytics.last7Days" = "7 derniers jours";
+"analytics.slouchHours" = "Quand vous vous avachissez";
+"analytics.slouchHours.worst" = "Vous vous avachissez le plus vers %@";
+"analytics.slouchHours.empty" = "Votre tendance heure par heure apparaîtra après un peu plus de suivi";
 
 // MARK: - Onboarding (OnboardingWindow.swift)
 

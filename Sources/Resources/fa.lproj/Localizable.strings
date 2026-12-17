@@ -216,6 +216,9 @@
 "analytics.slouchDuration" = "مدت قوز کردن";
 "analytics.slouchEvents" = "دفعات قوز کردن";
 "analytics.last7Days" = "۷ روز گذشته";
+"analytics.slouchHours" = "چه زمانی قوز می‌کنید";
+"analytics.slouchHours.worst" = "بیشترین قوز شما حدود ساعت %@ است";
+"analytics.slouchHours.empty" = "الگوی ساعت‌به‌ساعت شما پس از کمی ثبت بیشتر نمایش داده می‌شود";
 
 // MARK: - Onboarding (OnboardingWindow.swift)
 

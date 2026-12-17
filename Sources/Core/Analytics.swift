@@ -9,9 +9,25 @@ struct DailyStats: Codable, Identifiable {
     var totalSeconds: TimeInterval
     var slouchSeconds: TimeInterval
     var slouchCount: Int
+    /// Seconds tracked / slouched in each hour of the day (0-23). Absent in
+    /// history saved before Dorso+.
+    var hourlyTotal: [Double]?
+    var hourlySlouch: [Double]?
 
     var dayKey: String {
         Self.dayKey(for: date)
+    }
+
+    mutating func add(_ interval: TimeInterval, isSlouching: Bool, hour: Int) {
+        totalSeconds += interval
+        if isSlouching { slouchSeconds += interval }
+        guard (0..<24).contains(hour) else { return }
+        var total = hourlyTotal ?? Array(repeating: 0, count: 24)
+        var slouch = hourlySlouch ?? Array(repeating: 0, count: 24)
+        total[hour] += interval
+        if isSlouching { slouch[hour] += interval }
+        hourlyTotal = total
+        hourlySlouch = slouch
     }
 
     static func dayKey(for date: Date, calendar: Calendar = .current) -> String {
@@ -183,8 +199,15 @@ class AnalyticsManager: ObservableObject {
             date: date,
             totalSeconds: totalSeconds,
             slouchSeconds: slouchSeconds,
-            slouchCount: slouchCount
+            slouchCount: slouchCount,
+            hourlyTotal: addHourly(current.hourlyTotal, legacy.hourlyTotal),
+            hourlySlouch: addHourly(current.hourlySlouch, legacy.hourlySlouch)
         )
+    }
+
+    private static func addHourly(_ a: [Double]?, _ b: [Double]?) -> [Double]? {
+        guard let a, let b, a.count == b.count else { return a ?? b }
+        return zip(a, b).map { $0 + $1 }
     }
 
     private static func isEquivalent(_ lhs: DailyStats, _ rhs: DailyStats) -> Bool {
@@ -206,10 +229,7 @@ class AnalyticsManager: ObservableObject {
     func trackTime(interval: TimeInterval, isSlouching: Bool) {
         checkDayRollover()
 
-        todayStats.totalSeconds += interval
-        if isSlouching {
-            todayStats.slouchSeconds += interval
-        }
+        todayStats.add(interval, isSlouching: isSlouching, hour: calendar.component(.hour, from: Date()))
 
         // Update history cache
         let key = DailyStats.dayKey(for: todayStats.date, calendar: calendar)

@@ -216,6 +216,9 @@
 "analytics.slouchDuration" = "Slouch Duration";
 "analytics.slouchEvents" = "Slouch Events";
 "analytics.last7Days" = "Last 7 Days";
+"analytics.slouchHours" = "When you slouch";
+"analytics.slouchHours.worst" = "You slouch most around %@";
+"analytics.slouchHours.empty" = "Your hour-by-hour pattern appears after a little more tracking";
 
 // MARK: - Onboarding (OnboardingWindow.swift)
 
