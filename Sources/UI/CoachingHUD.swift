@@ -10,12 +10,15 @@ enum CoachingMessage: Hashable {
     case away
     /// Sat this many minutes without a break.
     case standUp(minutes: Int)
+    /// Lots of warnings lately: points to the guided reset.
+    case resetSuggestion
 
     /// Confirmations and reminders time out on their own; warnings stay while they apply.
     var autoHideDelay: TimeInterval? {
         switch self {
         case .recovered: return CoachingHUD.recoveredDisplayTime
         case .standUp: return CoachingHUD.standUpDisplayTime
+        case .resetSuggestion: return CoachingHUD.suggestionDisplayTime
         case .issue, .away: return nil
         }
     }
@@ -26,6 +29,7 @@ enum CoachingMessage: Hashable {
         case .recovered: return L("coaching.recovered.title")
         case .away: return L("coaching.away.title")
         case .standUp: return L("coaching.standUp.title")
+        case .resetSuggestion: return L("coaching.resetSuggestion.title")
         }
     }
 
@@ -35,6 +39,7 @@ enum CoachingMessage: Hashable {
         case .recovered: return L("coaching.recovered.hint")
         case .away: return L("coaching.away.hint")
         case .standUp(let minutes): return L("coaching.standUp.hint", minutes)
+        case .resetSuggestion: return L("coaching.resetSuggestion.hint")
         }
     }
 
@@ -48,6 +53,7 @@ enum CoachingMessage: Hashable {
         case .recovered: return "checkmark.circle.fill"
         case .away: return "pause.circle.fill"
         case .standUp: return "figure.walk"
+        case .resetSuggestion: return "arrow.counterclockwise.circle.fill"
         }
     }
 
@@ -57,7 +63,7 @@ enum CoachingMessage: Hashable {
         case .issue: return .orange
         case .recovered: return .brandCyan
         case .away: return .secondary
-        case .standUp: return .brandCyan
+        case .standUp, .resetSuggestion: return .brandCyan
         }
     }
 }
@@ -124,6 +130,8 @@ final class CoachingHUD {
     static let recoveredDisplayTime: TimeInterval = 1.4
     /// How long a stand-up reminder stays up.
     static let standUpDisplayTime: TimeInterval = 20
+    /// How long the guided-reset suggestion stays up.
+    static let suggestionDisplayTime: TimeInterval = 10
 
     private var panel: NSPanel?
     private let model = CoachingModel()

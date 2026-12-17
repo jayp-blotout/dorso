@@ -37,6 +37,7 @@ extension AppDelegate {
 
         case .recordSlouchEvent:
             AnalyticsManager.shared.recordSlouchEvent()
+            noteSlouchForResetSuggestion()
 
         case .stopDetector(let source):
             detector(for: source).stop()

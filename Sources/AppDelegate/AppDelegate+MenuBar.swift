@@ -48,6 +48,11 @@ extension AppDelegate {
     }
 
     private func setupWindowMenuActions() {
+        menuBarManager.onStartReset = { [weak self] in
+            Task { @MainActor in
+                self?.startGuidedReset()
+            }
+        }
         menuBarManager.onShowAnalytics = { [weak self] in
             Task { @MainActor in
                 self?.showAnalytics()

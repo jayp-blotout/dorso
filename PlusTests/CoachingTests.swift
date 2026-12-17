@@ -73,3 +73,22 @@ struct StandUpCardTests {
         #expect(CoachingMessage.recovered.autoHideDelay != nil)
     }
 }
+
+@Suite("Reset suggestion")
+struct ResetSuggestionTests {
+    @Test func isLocalizedAndTimesOut() {
+        #expect(!CoachingMessage.resetSuggestion.title.hasPrefix("coaching."))
+        #expect(!CoachingMessage.resetSuggestion.hint.hasPrefix("coaching."))
+        #expect(CoachingMessage.resetSuggestion.autoHideDelay != nil)
+    }
+
+    @Test func resetStringsAreLocalized() {
+        for key in [
+            "reset.title", "reset.chinTucks", "reset.chinTucks.detail", "reset.chinTucks.detail.counting",
+            "reset.shouldersBack", "reset.shouldersBack.detail", "reset.sitTall", "reset.sitTall.detail",
+            "reset.done", "reset.done.detail", "reset.skip", "common.done", "menu.reset",
+        ] {
+            #expect(L(key) != key, "missing \(key)")
+        }
+    }
+}

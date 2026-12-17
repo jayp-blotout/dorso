@@ -121,6 +121,13 @@ class CameraPostureDetector: NSObject, PostureDetector {
     var baseFrameInterval: TimeInterval = 0.25
     /// Set on the capture queue; see `setBatterySaver`.
     private var batterySaver = false
+    /// Set on the capture queue; see `setFullSpeed`.
+    private var fullSpeedRequested = false
+
+    /// Samples every frame regardless of posture, e.g. to count exercise reps.
+    func setFullSpeed(_ enabled: Bool) {
+        captureQueue.async { self.fullSpeedRequested = enabled }
+    }
     /// The camera in use, so its frame rate can be re-capped when the power source changes.
     private var activeDevice: AVCaptureDevice?
 
@@ -129,7 +136,7 @@ class CameraPostureDetector: NSObject, PostureDetector {
             base: baseFrameInterval,
             onBattery: batterySaver,
             isAway: isAway,
-            needsFullSpeed: !isMonitoring || isCurrentlySlouching,
+            needsFullSpeed: !isMonitoring || isCurrentlySlouching || fullSpeedRequested,
             stableFor: stableSince.map { time - $0 }
         )
     }

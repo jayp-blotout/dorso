@@ -96,7 +96,8 @@ extension AppDelegate {
         // Only an active session warns; a paused or disabled app shows nothing,
         // except the away pause, which can hide the screen while nobody is there.
         let appState = trackingStore.withState { $0.effectiveAppState }
-        let isActive = appState.isActive
+        // A guided reset in progress is posture work: no warnings over it.
+        let isActive = appState.isActive && guidedReset.controller == nil
         let isAwayPause = appState == .paused(.away)
         let privacyBlur: Double = blurWhenAway && (isAwayPause || (isActive && isCurrentlyAway)) ? 1 : 0
         let postureIntensity = isActive ? Double(postureWarningIntensity) : 0
@@ -144,7 +145,8 @@ extension AppDelegate {
         } else if let issue, activeWarningMode != .none {
             message = .issue(issue)
         } else if case .issue = coachingHUD.message {
-            message = .recovered
+            message = guidedReset.pendingSuggestion ? .resetSuggestion : .recovered
+            guidedReset.pendingSuggestion = false
         } else if coachingHUD.message?.autoHideDelay != nil {
             return  // confirmations and reminders time out on their own
         } else {

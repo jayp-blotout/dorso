@@ -26,6 +26,7 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
     var onSelectDesk: ((String) -> Void)?
     var onManageDesks: (() -> Void)?
     var onShowAnalytics: (() -> Void)?
+    var onStartReset: (() -> Void)?
     var onOpenSettings: (() -> Void)?
     var onOpenSupport: (() -> Void)?
     var onQuit: (() -> Void)?
@@ -88,6 +89,13 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
             title: L("menu.recalibrate"), action: #selector(handleRecalibrate), keyEquivalent: "")
         recalibrateMenuItem.target = self
         menu.addItem(recalibrateMenuItem)
+
+        // Guided reset
+        let resetItem = NSMenuItem(title: L("menu.reset"), action: #selector(handleStartReset), keyEquivalent: "")
+        resetItem.target = self
+        resetItem.image = NSImage(
+            systemSymbolName: "arrow.counterclockwise.circle", accessibilityDescription: L("menu.reset"))
+        menu.addItem(resetItem)
 
         menu.addItem(NSMenuItem.separator())
 
@@ -250,6 +258,10 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
 
     @objc private func handleRecalibrate() {
         onRecalibrate?()
+    }
+
+    @objc private func handleStartReset() {
+        onStartReset?()
     }
 
     @objc private func handleShowAnalytics() {

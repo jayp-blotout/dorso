@@ -146,6 +146,8 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Stand-up reminder state; settings are exposed in AppDelegate+StandUp.
     var standUp = StandUpReminderState()
+    /// The guided reset window and when to suggest it; see AppDelegate+GuidedReset.
+    var guidedReset = GuidedResetState()
     var showInDock = false
     var appAppearance = AppAppearance.auto
     var pauseOnTheGo: Bool {
