@@ -70,6 +70,6 @@ struct HeadPitchPostureTests {
     @Test func severityScalesPastThresholdAndCaps() {
         #expect(abs(evaluate(-0.2 - 0.15, wasBad: false).severity - 0.5) < 1e-9)
         #expect(evaluate(-2, wasBad: false).severity == 1)
-        #expect(evaluate(-0.17, wasBad: true).severity == 0)  // held bad, not yet past entry
+        #expect(evaluate(-0.17, wasBad: true).severity > 0)  // held bad: still warns, no flicker
     }
 }

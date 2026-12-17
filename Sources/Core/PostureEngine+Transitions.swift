@@ -129,6 +129,12 @@ extension PostureEngine {
             return ScreenLockTransitionResult(newState: currentState, stateBeforeLock: stateBeforeLock)
         }
 
+        // Locked while away: the lock takes over, and unlocking resumes monitoring
+        // (typing the password must not count as coming back behind the lock screen).
+        if currentState == .paused(.away) {
+            return ScreenLockTransitionResult(newState: .paused(.screenLocked), stateBeforeLock: .monitoring)
+        }
+
         guard shouldDetectorRun(for: currentState, trackingSource: trackingSource) else {
             return ScreenLockTransitionResult(newState: currentState, stateBeforeLock: stateBeforeLock)
         }

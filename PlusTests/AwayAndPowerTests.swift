@@ -180,3 +180,25 @@ struct MovingAverageTests {
         #expect(average.add(1) == 1)
     }
 }
+
+@Suite("Away and screen lock")
+struct AwayLockTests {
+    @Test func lockingWhileAwayLetsTheLockTakeOver() {
+        let lock = PostureEngine.stateWhenScreenLocks(
+            currentState: .paused(.away), trackingSource: .camera, stateBeforeLock: nil)
+        #expect(lock.newState == .paused(.screenLocked))
+        let unlock = PostureEngine.stateWhenScreenUnlocks(
+            currentState: lock.newState, stateBeforeLock: lock.stateBeforeLock)
+        #expect(unlock.newState == .monitoring)
+        #expect(unlock.shouldRestartMonitoring)
+    }
+
+    @Test func heldBadInsideTheBandKeepsWarning() {
+        var slouch = PostureMonitoringState()
+        slouch.isCurrentlySlouching = true
+        let result = HeadPitchPosture.evaluate(
+            pitchDelta: -0.17, threshold: 0.2, maxExcessForFullSeverity: 0.3, wasBad: true)
+        #expect(result.isBad && result.severity > 0)
+        #expect(slouch.isCurrentlySlouching)
+    }
+}

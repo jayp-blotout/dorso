@@ -217,11 +217,10 @@ extension AppDelegate {
         )
     }
 
+    /// Going away or coming back changes the app state (the away pause), so the
+    /// full transition runs: camera off/on, keyboard watch, stand-up reminder.
     func handleAwayStateChange(_ isAway: Bool) async {
-        await sendTrackingAction(
-            .awayStateChanged(isAway),
-            applyStateTransition: false
-        )
+        await sendTrackingAction(.awayStateChanged(isAway))
     }
 
     // MARK: - Enable/Disable

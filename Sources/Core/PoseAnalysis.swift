@@ -312,6 +312,8 @@ struct PostureAnalyzer {
     private var badSince: TimeInterval?
 
     static let exitRatio = 0.7
+    /// Severity while held bad between the exit and entry thresholds.
+    static let heldBadSeverity = 0.01
 
     init(baseline: SkeletonBaseline, deadZone: Double) {
         self.baseline = baseline
@@ -401,7 +403,9 @@ struct PostureAnalyzer {
             let isBad = deviation > (wasBad ? limits.enter * Self.exitRatio : limits.enter)
             if isBad {
                 badMetrics.insert(metric)
-                severities[metric] = min(1, max(0, (deviation - limits.enter) / max(limits.full - limits.enter, 0.001)))
+                // Held bad inside the hysteresis band still warns, or the blur would flicker.
+                severities[metric] = min(
+                    1, max(Self.heldBadSeverity, (deviation - limits.enter) / max(limits.full - limits.enter, 0.001)))
             } else {
                 badMetrics.remove(metric)
             }

@@ -245,6 +245,25 @@ final class TrackingFeatureTests: XCTestCase {
             recorder: recorder
         )
 
+        // Camera: away pauses tracking with the camera off.
+        await store.send(.awayStateChanged(true)) {
+            $0.appState = .paused(.away)
+        }
+        await store.finish()
+        await assertIntents([.syncUI, .updateBlur], recorder: recorder)
+    }
+
+    @MainActor
+    func testAwayStateChangedWithAirPodsOnlyMarksAway() async {
+        let recorder = EffectIntentRecorder()
+        let store = makeStore(
+            initialState: TrackingFeature.State(
+                appState: .monitoring,
+                manualSource: .airpods
+            ),
+            recorder: recorder
+        )
+
         await store.send(.awayStateChanged(true)) {
             $0.monitoringState.isCurrentlyAway = true
         }

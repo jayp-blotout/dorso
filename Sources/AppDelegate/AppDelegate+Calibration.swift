@@ -22,6 +22,8 @@ extension AppDelegate {
     func startCalibration(for source: TrackingSource) {
         // Prevent multiple concurrent calibrations (calibrationController is the lock)
         guard calibrationController == nil else { return }
+        // Both use the detector's frame callback; a reset finishing mid-calibration would drop calibration's.
+        guidedReset.controller?.close()
 
         calibratingSource = source
         os_log(.info, log: log, "Starting calibration for %{public}@", source.displayName)

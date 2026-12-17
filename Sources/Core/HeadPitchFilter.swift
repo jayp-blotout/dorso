@@ -57,6 +57,7 @@ enum HeadPitchPosture {
         let isBad = pitchDelta < -activeThreshold
         guard isBad else { return (false, 0) }
         let excess = -pitchDelta - threshold
-        return (true, min(1, max(0, excess / max(maxExcessForFullSeverity, 0.001))))
+        // Held bad inside the hysteresis band still warns, or the blur would flicker.
+        return (true, min(1, max(0.01, excess / max(maxExcessForFullSeverity, 0.001))))
     }
 }

@@ -436,7 +436,7 @@ extension CameraPostureDetector {
 
         selectedCameraID = selectedCamera.uniqueID
         session.addInput(input)
-        activeDevice = selectedCamera
+        sessionQueue.async { self.activeDevice = selectedCamera }
         capFrameRateForPower(selectedCamera)
 
         videoOutput = AVCaptureVideoDataOutput()
