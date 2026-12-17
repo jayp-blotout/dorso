@@ -113,6 +113,13 @@
 "calibration.airpods.autoBegin" = "La calibración comenzará automáticamente";
 "calibration.airpods.escToCancel" = "Pulsa {Esc} para cancelar";
 "calibration.camera.waiting" = "Esperando la cámara…";
+"calibration.lookAtCenter" = "Mira al centro de la pantalla";
+"calibration.sitTall" = "Siéntate erguido, como te gustaría sentarte";
+"calibration.slouch" = "Ahora encórvate como sueles hacerlo";
+"calibration.hint.tapSpaceHold" = "Pulsa {Space} y quédate quieto un segundo";
+"calibration.holdStill" = "Quédate quieto…";
+"calibration.slouchMore" = "Se veía igual que sentado erguido. Encórvate un poco más";
+"calibration.showShoulders" = "Échate hacia atrás o inclina la pantalla para que se vean tus hombros";
 
 // MARK: - Settings Window (SettingsWindow.swift)
 

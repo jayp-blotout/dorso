@@ -10,6 +10,8 @@ struct ProfileData: Codable, Equatable {
     let neutralY: CGFloat
     let postureRange: CGFloat
     let cameraID: String
+    /// Absent in profiles saved before Dorso+; decodes as nil.
+    var skeleton: SkeletonBaseline?
 }
 
 // MARK: - Settings Profile

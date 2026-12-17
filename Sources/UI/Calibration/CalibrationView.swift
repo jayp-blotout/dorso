@@ -19,6 +19,10 @@ class CalibrationView: NSView {
     var hoveredRowIndex: Int?
     static let accent = NSColor(red: 0.31, green: 0.82, blue: 0.77, alpha: 1)  // brandCyan
     var footerHint: String?
+    /// 0...1 while a point is being captured; nil otherwise.
+    var captureProgress: CGFloat?
+    /// Advice shown under the instruction, e.g. to get the shoulders in view.
+    var guidanceText: String?
     private var keycapSegmentCache: [String: [(text: String, isKeycap: Bool)]] = [:]
 
     override func draw(_ dirtyRect: NSRect) {
@@ -69,6 +73,11 @@ class CalibrationView: NSView {
         ringPath.lineWidth = 5
         ringPath.stroke()
 
+        // Capture progress: a white arc filling clockwise from the top
+        if let captureProgress {
+            drawProgressArc(center: targetPosition, radius: radius + 14, progress: captureProgress)
+        }
+
         // Inner dot
         let dotRect = NSRect(
             x: targetPosition.x - 10,
@@ -78,6 +87,61 @@ class CalibrationView: NSView {
         )
         NSColor.white.setFill()
         NSBezierPath(ovalIn: dotRect).fill()
+    }
+
+    private func drawProgressArc(center: NSPoint, radius: CGFloat, progress: CGFloat) {
+        let clamped = min(1, max(0, progress))
+        let track = NSBezierPath()
+        track.appendArc(withCenter: center, radius: radius, startAngle: 0, endAngle: 360)
+        NSColor.white.withAlphaComponent(0.15).setStroke()
+        track.lineWidth = 4
+        track.stroke()
+        guard clamped > 0 else { return }
+        let arc = NSBezierPath()
+        arc.appendArc(
+            withCenter: center, radius: radius, startAngle: 90, endAngle: 90 - 360 * clamped, clockwise: true)
+        NSColor.white.setStroke()
+        arc.lineWidth = 4
+        arc.lineCapStyle = .round
+        arc.stroke()
+    }
+
+    /// Space hint, or "hold still" and progress while a point is being captured, plus any guidance.
+    private func drawCaptureHint(paragraphStyle: NSParagraphStyle) {
+        let hintY = bounds.midY - 70
+        if let captureProgress {
+            let holdAttrs: [NSAttributedString.Key: Any] = [
+                .font: NSFont.systemFont(ofSize: 18, weight: .medium),
+                .foregroundColor: NSColor.cyan,
+                .paragraphStyle: paragraphStyle,
+            ]
+            (L("calibration.holdStill") as NSString).draw(
+                in: NSRect(x: 0, y: hintY - 12, width: bounds.width, height: 26), withAttributes: holdAttrs)
+            if !showRing {
+                // Posture steps have no ring: show progress around the instruction instead.
+                drawProgressArc(
+                    center: NSPoint(x: bounds.midX, y: bounds.midY + 120), radius: 34, progress: captureProgress)
+            }
+        } else {
+            drawLocalizedHintWithKeycap(
+                text: L(showRing ? "calibration.hint.tapSpace" : "calibration.hint.tapSpaceHold"),
+                centerY: hintY,
+                textColor: NSColor.cyan,
+                fontSize: 18
+            )
+        }
+
+        if let guidanceText {
+            let guidanceAttrs: [NSAttributedString.Key: Any] = [
+                .font: NSFont.systemFont(ofSize: 16, weight: .medium),
+                .foregroundColor: NSColor.systemOrange,
+                .paragraphStyle: paragraphStyle,
+            ]
+            (guidanceText as NSString).draw(
+                in: NSRect(x: 40, y: bounds.midY + 40, width: bounds.width - 80, height: 24),
+                withAttributes: guidanceAttrs)
+        }
+
     }
 
     private func drawInstructions() {
@@ -104,14 +168,7 @@ class CalibrationView: NSView {
         let textRect = NSRect(x: 0, y: bounds.midY - 20, width: bounds.width, height: 50)
         (instructionText as NSString).draw(in: textRect, withAttributes: titleAttrs)
 
-        // Draw hint with keycap for Space
-        let hintY = bounds.midY - 70
-        drawLocalizedHintWithKeycap(
-            text: L("calibration.hint.tapSpace"),
-            centerY: hintY,
-            textColor: NSColor.cyan,
-            fontSize: 18
-        )
+        drawCaptureHint(paragraphStyle: paragraphStyle)
 
         // Draw escape hint with keycap for Esc
         let escapeY = bounds.midY - 110

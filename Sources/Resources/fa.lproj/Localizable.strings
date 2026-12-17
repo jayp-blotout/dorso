@@ -113,6 +113,13 @@
 "calibration.airpods.autoBegin" = "کالیبراسیون به‌طور خودکار آغاز خواهد شد";
 "calibration.airpods.escToCancel" = "برای لغو، {Esc} را فشار دهید";
 "calibration.camera.waiting" = "در انتظار دوربین…";
+"calibration.lookAtCenter" = "به مرکز صفحه نگاه کنید";
+"calibration.sitTall" = "صاف بنشینید، همان‌طور که دوست دارید بنشینید";
+"calibration.slouch" = "حالا همان‌طور که معمولاً قوز می‌کنید، قوز کنید";
+"calibration.hint.tapSpaceHold" = "{Space} را فشار دهید و یک ثانیه بی‌حرکت بمانید";
+"calibration.holdStill" = "بی‌حرکت بمانید…";
+"calibration.slouchMore" = "شبیه صاف نشستن بود. کمی بیشتر قوز کنید";
+"calibration.showShoulders" = "کمی عقب بروید یا صفحه را کج کنید تا شانه‌هایتان دیده شوند";
 
 // MARK: - Settings Window (SettingsWindow.swift)
 

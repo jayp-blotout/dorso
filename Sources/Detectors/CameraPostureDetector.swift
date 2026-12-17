@@ -13,29 +13,6 @@ class CameraPostureDetector: NSObject, PostureDetector {
         case running
     }
 
-    struct Runtime {
-        var authorizationStatus: () -> AVAuthorizationStatus
-        var requestAccess: (@escaping (Bool) -> Void) -> Void
-        var customSessionFactory: (() -> AVCaptureSession)?
-        var startRunning: (AVCaptureSession, @escaping (Bool) -> Void) -> Void
-        var stopRunning: (AVCaptureSession) -> Void
-
-        static let live = Runtime(
-            authorizationStatus: { AVCaptureDevice.authorizationStatus(for: .video) },
-            requestAccess: { completion in
-                AVCaptureDevice.requestAccess(for: .video, completionHandler: completion)
-            },
-            customSessionFactory: nil,
-            startRunning: { session, completion in
-                session.startRunning()
-                completion(session.isRunning)
-            },
-            stopRunning: { session in
-                session.stopRunning()
-            }
-        )
-    }
-
     // MARK: - PostureDetector Protocol
 
     let trackingSource: TrackingSource = .camera
@@ -127,21 +104,47 @@ class CameraPostureDetector: NSObject, PostureDetector {
     private var noseYHistory: [CGFloat] = []
     private let smoothingWindow = 5
     private var isCurrentlySlouching = false
+    /// Latest frame's measurements, kept on the main thread for calibration reads.
+    private var latestCalibrationSample: CameraCalibrationSample?
 
-    // Frame throttling
-    private var lastFrameTime: Date = .distantPast
-    var baseFrameInterval: TimeInterval = 0.25  // Configured frame interval (e.g., from detection mode)
+    // MARK: - Body-Relative Analysis (capture queue only)
 
-    /// Actual frame interval - faster when slouching for quicker recovery detection
-    private var frameInterval: TimeInterval {
-        isCurrentlySlouching ? 0.1 : baseFrameInterval
+    // Reused every frame; Vision requests may be performed repeatedly.
+    private let bodyPoseRequest = VNDetectHumanBodyPoseRequest()
+    private let faceRequest = VNDetectFaceRectanglesRequest()
+    private var analyzer: PostureAnalyzer?
+    private var stableSince: TimeInterval?
+
+    // MARK: - Frame Throttling
+
+    private var lastFrameTime: TimeInterval = -.infinity
+    /// Sampling interval while posture is moving; set from the detection mode.
+    var baseFrameInterval: TimeInterval = 0.25
+    /// Fastest sampling: calibrating, or confirming a slouch and its recovery.
+    static let activeFrameInterval: TimeInterval = 0.1
+    /// Sampling once posture has sat well inside its limits for `settleTime`.
+    static let idleFrameInterval: TimeInterval = 0.5
+    static let settleTime: TimeInterval = 3
+    /// Sampling while nobody is in front of the camera.
+    static let awayFrameInterval: TimeInterval = 1
+
+    /// Posture changes over seconds, so steady good posture is sampled slowly;
+    /// any drift toward a limit switches straight back to full speed.
+    private func frameInterval(at time: TimeInterval) -> TimeInterval {
+        if isAway { return Self.awayFrameInterval }
+        if !isMonitoring || isCurrentlySlouching { return Self.activeFrameInterval }
+        if let since = stableSince, time - since >= Self.settleTime {
+            return max(baseFrameInterval, Self.idleFrameInterval)
+        }
+        return baseFrameInterval
     }
 
     // MARK: - Away Detection
 
     var blurWhenAway: Bool = false
-    private var consecutiveNoDetectionFrames = 0
-    private let awayFrameThreshold = 15
+    /// Seconds with nobody in view before counting as away.
+    static let awayDelay: TimeInterval = 3
+    private var noPersonSince: TimeInterval?
     var onAwayStateChange: ((Bool) -> Void)?
     private var isAway = false
 
@@ -237,8 +240,12 @@ class CameraPostureDetector: NSObject, PostureDetector {
         lifecycleState = .stopped
         isActive = false
         isMonitoring = false
-        consecutiveNoDetectionFrames = 0
         isAway = false
+        captureQueue.async {
+            self.analyzer?.reset()
+            self.stableSince = nil
+            self.noPersonSince = nil
+        }
         resetFrameState()
     }
 
@@ -262,6 +269,9 @@ class CameraPostureDetector: NSObject, PostureDetector {
     // MARK: - Calibration
 
     func getCurrentCalibrationValue() -> CalibrationSample {
+        if let latestCalibrationSample {
+            return .camera(latestCalibrationSample)
+        }
         let faceWidth: CGFloat? = currentFaceWidth > 0 ? currentFaceWidth : nil
         return .camera(CameraCalibrationSample(noseY: currentNoseY, faceWidth: faceWidth))
     }
@@ -269,9 +279,16 @@ class CameraPostureDetector: NSObject, PostureDetector {
     func createCalibrationData(from samples: [CalibrationSample]) -> CalibrationData? {
         var yValues: [CGFloat] = []
         var widthValues: [CGFloat] = []
+        var metricsByPhase: [CalibrationPhase: [PoseMetrics]] = [:]
 
         for sample in samples {
             guard case .camera(let cameraSample) = sample else { continue }
+            if let metrics = cameraSample.metrics {
+                metricsByPhase[cameraSample.phase, default: []].append(metrics)
+            }
+            // The nose-height range comes from working positions; a deliberate
+            // slouch would stretch it and loosen those checks.
+            guard cameraSample.phase != .slouch else { continue }
             yValues.append(cameraSample.noseY)
             if let faceWidth = cameraSample.faceWidth {
                 widthValues.append(faceWidth)
@@ -292,13 +309,22 @@ class CameraPostureDetector: NSObject, PostureDetector {
             .info, log: log, "Created calibration: goodY=%.3f, badY=%.3f, range=%.3f, neutralWidth=%.3f (max)", maxY,
             minY, range, neutralWidth)
 
+        let skeleton = SkeletonBaseline.make(
+            neutral: metricsByPhase[.sitTall] ?? [],
+            looking: metricsByPhase[.lookAt] ?? [],
+            slouched: metricsByPhase[.slouch] ?? []
+        )
+        // Shoulders unseen: only the nose-height checks can run.
+        let usableSkeleton = skeleton?.hasShoulders == true ? skeleton : nil
+
         return CameraCalibrationData(
             goodPostureY: maxY,
             badPostureY: minY,
             neutralY: avgY,
             postureRange: range,
             cameraID: selectedCameraID ?? "",
-            neutralFaceWidth: neutralWidth
+            neutralFaceWidth: neutralWidth,
+            skeleton: usableSkeleton
         )
     }
 
@@ -316,8 +342,15 @@ class CameraPostureDetector: NSObject, PostureDetector {
         self.isMonitoring = true
         self.isCurrentlySlouching = false
         self.noseYHistory.removeAll()
-        self.consecutiveNoDetectionFrames = 0
         self.isAway = false
+
+        let skeleton = cameraCalibration.skeleton
+        let analyzerDeadZone = Double(deadZone)
+        captureQueue.async {
+            self.analyzer = skeleton.map { PostureAnalyzer(baseline: $0, deadZone: analyzerDeadZone) }
+            self.stableSince = nil
+            self.noPersonSince = nil
+        }
 
         os_log(.info, log: log, "Started monitoring with intensity=%.2f, deadZone=%.2f", intensity, deadZone)
     }
@@ -325,6 +358,8 @@ class CameraPostureDetector: NSObject, PostureDetector {
     func updateParameters(intensity: CGFloat, deadZone: CGFloat) {
         self.intensity = intensity
         self.deadZone = deadZone
+        let analyzerDeadZone = Double(deadZone)
+        captureQueue.async { self.analyzer?.deadZone = analyzerDeadZone }
     }
 
 }
@@ -386,7 +421,7 @@ extension CameraPostureDetector {
 
         selectedCameraID = selectedCamera.uniqueID
         session.addInput(input)
-        Self.capFrameRate(of: selectedCamera)
+        CameraFrameAnalysis.capFrameRate(of: selectedCamera)
 
         videoOutput = AVCaptureVideoDataOutput()
         videoOutput?.alwaysDiscardsLateVideoFrames = true
@@ -478,7 +513,7 @@ extension CameraPostureDetector {
 
             self.selectedCameraID = cameraID
             session.addInput(input)
-            Self.capFrameRate(of: camera)
+            CameraFrameAnalysis.capFrameRate(of: camera)
 
             session.commitConfiguration()
 
@@ -490,107 +525,91 @@ extension CameraPostureDetector {
         }
     }
 
-    /// Fastest the detector ever samples (while slouching). A camera left at its
-    /// native ~30 fps captures and converts frames that are then thrown away.
-    static let maxSamplingFrameRate: Double = 10
-
-    /// Asks the camera to deliver no more frames than the detector can use.
-    /// Low light may still slow it further, which keeps exposure working.
-    static func capFrameRate(of device: AVCaptureDevice) {
-        // Some cameras list fixed rates (30-30, 15-15) rather than one span, so take
-        // the lowest rate any range allows that still reaches the sampling rate.
-        let rate = device.activeFormat.videoSupportedFrameRateRanges
-            .filter { $0.maxFrameRate >= maxSamplingFrameRate }
-            .map { max(maxSamplingFrameRate, $0.minFrameRate) }
-            .min()
-        guard let rate else { return }
-        do {
-            try device.lockForConfiguration()
-            device.activeVideoMinFrameDuration = CMTime(seconds: 1 / rate, preferredTimescale: 600)
-            device.unlockForConfiguration()
-            os_log(.info, log: log, "Capped camera at %.0f fps", rate)
-        } catch {
-            os_log(.error, log: log, "Could not cap camera frame rate: %{public}@", error.localizedDescription)
-        }
-    }
-
     // MARK: - Frame Processing
 
-    private func processFrame(_ pixelBuffer: CVPixelBuffer) {
+    /// Body pose and face detection share one Vision pass. Previously a frame
+    /// with no body ran a second, separate pass for the face, so an empty desk
+    /// cost two inferences a frame.
+    private func processFrame(_ pixelBuffer: CVPixelBuffer, at time: TimeInterval) {
         let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .up, options: [:])
-
-        let bodyRequest = VNDetectHumanBodyPoseRequest { [weak self] request, _ in
-            if let results = request.results as? [VNHumanBodyPoseObservation], let body = results.first {
-                self?.analyzeBodyPose(body)
-            } else {
-                self?.tryFaceDetection(pixelBuffer: pixelBuffer)
-            }
-        }
-
         do {
-            try handler.perform([bodyRequest])
+            try handler.perform([bodyPoseRequest, faceRequest])
         } catch {
-            tryFaceDetection(pixelBuffer: pixelBuffer)
-        }
-    }
-
-    private func analyzeBodyPose(_ body: VNHumanBodyPoseObservation) {
-        guard let nose = try? body.recognizedPoint(.nose), nose.confidence > 0.3 else {
+            os_log(.error, log: log, "Vision failed: %{public}@", error.localizedDescription)
             return
         }
-
-        consecutiveNoDetectionFrames = 0
-        handleDetection(noseY: nose.location.y)
+        let width = Double(CVPixelBufferGetWidth(pixelBuffer))
+        let height = Double(CVPixelBufferGetHeight(pixelBuffer))
+        let frame = CameraFrameAnalysis.poseFrame(
+            bodies: bodyPoseRequest.results ?? [],
+            faces: faceRequest.results ?? [],
+            aspectRatio: height > 0 ? width / height : 4.0 / 3.0
+        )
+        handlePose(frame, at: time)
     }
 
-    private func tryFaceDetection(pixelBuffer: CVPixelBuffer) {
-        let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .up, options: [:])
-
-        let faceRequest = VNDetectFaceRectanglesRequest { [weak self] request, _ in
-            if let results = request.results as? [VNFaceObservation], let face = results.first {
-                self?.consecutiveNoDetectionFrames = 0
-                self?.handleDetection(noseY: face.boundingBox.midY, faceWidth: face.boundingBox.width)
-            } else {
-                self?.handleNoDetection()
-            }
+    private func handlePose(_ frame: PoseFrame, at time: TimeInterval) {
+        guard frame.isPersonVisible else {
+            handleNoPerson(at: time)
+            return
         }
-
-        try? handler.perform([faceRequest])
-    }
-
-    private func handleDetection(noseY: CGFloat, faceWidth: CGFloat? = nil) {
-        currentNoseY = noseY
-        if let width = faceWidth {
-            currentFaceWidth = width
-        }
-
-        // Send calibration update
-        onCalibrationUpdate?(.camera(CameraCalibrationSample(noseY: noseY, faceWidth: faceWidth)))
-
-        // Reset away state only on transitions
+        noPersonSince = nil
         if blurWhenAway, isAway {
             isAway = false
             onAwayStateChange?(false)
         }
 
-        // Evaluate posture if monitoring
-        if isMonitoring, let calibration = calibrationData {
-            evaluatePosture(currentY: noseY, currentFaceWidth: faceWidth ?? 0, calibration: calibration)
+        let metrics = PoseMetrics(frame: frame)
+        // Shoulders but no face (turned away): someone is here, but nothing to measure.
+        guard let noseY = metrics.noseY else { return }
+        currentNoseY = CGFloat(noseY)
+        let faceWidth = metrics.faceWidth.map { CGFloat($0) }
+        if let faceWidth { currentFaceWidth = faceWidth }
+
+        let sample = CameraCalibrationSample(noseY: currentNoseY, faceWidth: faceWidth, metrics: metrics)
+        DispatchQueue.main.async {
+            self.latestCalibrationSample = sample
+            self.onCalibrationUpdate?(.camera(sample))
+        }
+
+        guard isMonitoring, let calibration = calibrationData else { return }
+
+        let reading: PostureReading
+        if var analyzer, metrics.headHeight != nil {
+            let assessment = analyzer.assess(metrics, at: time)
+            self.analyzer = analyzer
+            isCurrentlySlouching = assessment.isBad
+            stableSince = assessment.isStable ? (stableSince ?? time) : nil
+            reading = PostureReading(
+                timestamp: Date(),
+                isBadPosture: assessment.isBad,
+                severity: assessment.severity,
+                issue: assessment.issue
+            )
+        } else {
+            // No body-relative baseline, or the shoulders are out of view: nose-height checks.
+            stableSince = nil
+            reading = legacyReading(currentY: currentNoseY, currentFaceWidth: faceWidth ?? 0, calibration: calibration)
+        }
+
+        DispatchQueue.main.async {
+            self.onPostureReading?(reading)
         }
     }
 
-    private func handleNoDetection() {
+    /// Away is time-based so it takes the same time at any sampling rate.
+    private func handleNoPerson(at time: TimeInterval) {
+        stableSince = nil
         guard blurWhenAway else { return }
-
-        consecutiveNoDetectionFrames += 1
-
-        if consecutiveNoDetectionFrames >= awayFrameThreshold, !isAway {
+        let since = noPersonSince ?? time
+        noPersonSince = since
+        if time - since >= Self.awayDelay, !isAway {
             isAway = true
             onAwayStateChange?(true)
         }
     }
 
-    // MARK: - Posture Evaluation
+    // MARK: - Nose-Height Evaluation (calibrations without a skeleton)
 
     private func smoothNoseY(_ rawY: CGFloat) -> CGFloat {
         noseYHistory.append(rawY)
@@ -600,66 +619,20 @@ extension CameraPostureDetector {
         return noseYHistory.reduce(0, +) / CGFloat(noseYHistory.count)
     }
 
-    private func evaluatePosture(currentY: CGFloat, currentFaceWidth: CGFloat, calibration: CameraCalibrationData) {
-        let smoothedY = smoothNoseY(currentY)
-
-        // Vertical position detection (slouching down)
-        let slouchAmount = calibration.badPostureY - smoothedY
-        let deadZoneThreshold = deadZone * calibration.postureRange
-
-        let enterThreshold = deadZoneThreshold
-        let exitThreshold = deadZoneThreshold * 0.7
-        let threshold = isCurrentlySlouching ? exitThreshold : enterThreshold
-
-        var isBadPosture = slouchAmount > threshold
-
-        // Forward-head detection (moving closer to screen)
-        let forwardHeadThreshold = 1.0 + max(CameraCalibrationData.forwardHeadBaseThreshold, deadZone)
-        var forwardHeadSeverity: Double = 0.0
-
-        if calibration.neutralFaceWidth > 0 && currentFaceWidth > 0 {
-            let ratio = currentFaceWidth / calibration.neutralFaceWidth
-            if ratio > forwardHeadThreshold {
-                isBadPosture = true
-                let sizeExcess = ratio - forwardHeadThreshold
-                forwardHeadSeverity = min(
-                    1.0, max(0.0, Double(sizeExcess / CameraCalibrationData.forwardHeadSeverityRange)))
-            }
-        }
-
-        // Calculate combined severity
-        var severity: Double = 0.0
-
-        if isBadPosture {
-            // Vertical severity
-            let pastDeadZone = slouchAmount - deadZoneThreshold
-            let remainingRange = max(0.01, calibration.postureRange - deadZoneThreshold)
-            let verticalSeverity = min(1.0, max(0.0, pastDeadZone / remainingRange))
-
-            severity = max(Double(verticalSeverity), forwardHeadSeverity)
-
-            // Ensure minimum severity when forward-head posture is detected
-            if forwardHeadSeverity > 0 && severity < CameraCalibrationData.forwardHeadMinSeverity {
-                severity = CameraCalibrationData.forwardHeadMinSeverity
-            }
-        }
-
-        // Update hysteresis state
-        if isBadPosture {
-            isCurrentlySlouching = true
-        } else if !isBadPosture && severity == 0 {
-            isCurrentlySlouching = false
-        }
-
-        let reading = PostureReading(
-            timestamp: Date(),
-            isBadPosture: isBadPosture,
-            severity: severity
+    private func legacyReading(
+        currentY: CGFloat,
+        currentFaceWidth: CGFloat,
+        calibration: CameraCalibrationData
+    ) -> PostureReading {
+        let reading = CameraFrameAnalysis.noseHeightReading(
+            smoothedY: smoothNoseY(currentY),
+            faceWidth: currentFaceWidth,
+            calibration: calibration,
+            deadZone: deadZone,
+            wasSlouching: isCurrentlySlouching
         )
-
-        DispatchQueue.main.async {
-            self.onPostureReading?(reading)
-        }
+        isCurrentlySlouching = reading.isBadPosture
+        return reading
     }
 }
 
@@ -671,12 +644,12 @@ extension CameraPostureDetector: AVCaptureVideoDataOutputSampleBufferDelegate {
     ) {
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
 
-        let now = Date()
-        guard now.timeIntervalSince(lastFrameTime) >= frameInterval else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now - lastFrameTime >= frameInterval(at: now) else { return }
         lastFrameTime = now
 
         autoreleasepool {
-            processFrame(pixelBuffer)
+            processFrame(pixelBuffer, at: now)
         }
 
         // Vision runs synchronously, so position data from this frame is already stored

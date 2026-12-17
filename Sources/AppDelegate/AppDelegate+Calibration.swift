@@ -121,7 +121,8 @@ extension AppDelegate {
                 badPostureY: cameraCalibration.badPostureY,
                 neutralY: cameraCalibration.neutralY,
                 postureRange: cameraCalibration.postureRange,
-                cameraID: cameraCalibration.cameraID
+                cameraID: cameraCalibration.cameraID,
+                skeleton: cameraCalibration.skeleton
             )
             let key = DisplayMonitor.getCurrentConfigKey()
             if saveAsNewDesk {

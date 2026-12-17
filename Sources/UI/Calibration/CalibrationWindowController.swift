@@ -41,6 +41,15 @@ class CalibrationWindowController: NSObject {
 
     // Store the original connection callback to restore later
     var originalConnectionCallback: ((Bool) -> Void)?
+    var originalCalibrationCallback: ((CalibrationSample) -> Void)?
+
+    // Frames for the point being captured; nil when not capturing.
+    var captureFrames: [CalibrationSample]?
+    // Live framing advice (camera), and correction after a capture.
+    var framingHint: String?
+    var correctionHint: String?
+    var slouchRetries = 0
+    static let maxSlouchRetries = 2
 
     // Activation policy the app had before calibration started. Calibration
     // forces .accessory because the overlay-above-fullscreen recipe only
@@ -50,7 +59,8 @@ class CalibrationWindowController: NSObject {
     struct CalibrationStep {
         let instruction: String
         let screenIndex: Int
-        let corner: Corner
+        let target: Target
+        let phase: CalibrationPhase
     }
 
     enum Corner {
@@ -81,22 +91,6 @@ class CalibrationWindowController: NSObject {
 
     var steps: [CalibrationStep] = []
 
-    func buildSteps() {
-        steps = []
-        let corners: [Corner] = [.topLeft, .topRight, .bottomRight, .bottomLeft]
-
-        for screenIndex in 0..<NSScreen.screens.count {
-            for corner in corners {
-                steps.append(
-                    CalibrationStep(
-                        instruction: L("calibration.lookAtCorner", corner.name),
-                        screenIndex: screenIndex,
-                        corner: corner
-                    ))
-            }
-        }
-    }
-
     func start(
         detector: PostureDetector,
         desks: [DeskChoice] = [],
@@ -116,6 +110,10 @@ class CalibrationWindowController: NSObject {
         self.onCancel = onCancel
         self.currentStep = 0
         self.capturedValues = []
+        self.captureFrames = nil
+        self.framingHint = nil
+        self.correctionHint = nil
+        self.slouchRetries = 0
         self.desks = desks
         self.saveAsNewDesk = false
 
@@ -179,6 +177,8 @@ class CalibrationWindowController: NSObject {
         // Check if detector needs to wait for connection (e.g., AirPods in ears)
         // Save the original callback to restore later
         originalConnectionCallback = detector.onConnectionStateChange
+
+        observeCalibrationFrames(from: detector)
 
         if desks.count >= 2 {
             showDeskPicker()
@@ -245,14 +245,18 @@ class CalibrationWindowController: NSObject {
         }
 
         let step = steps[currentStep]
+        let progress = captureFrames.map { CGFloat($0.count) / CGFloat(CalibrationCapture.framesPerPoint) }
 
         // Update all views
         for (index, view) in calibrationViews.enumerated() {
             if index == step.screenIndex {
-                view.showRing = true
-                view.targetPosition = step.corner.position(in: view.bounds)
+                let target = step.target.position(in: view.bounds)
+                view.showRing = target != nil
+                view.targetPosition = target ?? .zero
                 view.instructionText = step.instruction
                 view.stepText = L("calibration.stepOf", currentStep + 1, steps.count)
+                view.captureProgress = progress
+                view.guidanceText = correctionHint ?? framingHint
             } else {
                 view.showRing = false
                 view.instructionText = L("calibration.lookOtherScreen")
@@ -277,19 +281,6 @@ class CalibrationWindowController: NSObject {
                 }
             }
         }
-    }
-
-    func captureCurrentPosition() {
-        // Don't capture while waiting for detector connection
-        guard !isWaitingForConnection, !isChoosingDesk else { return }
-
-        // Get current calibration value from the detector
-        if let detector {
-            capturedValues.append(detector.getCurrentCalibrationValue())
-        }
-
-        currentStep += 1
-        updateStep()
     }
 
     func complete() {
@@ -319,6 +310,9 @@ class CalibrationWindowController: NSObject {
         // Restore original connection callback
         detector?.onConnectionStateChange = originalConnectionCallback
         originalConnectionCallback = nil
+        detector?.onCalibrationUpdate = originalCalibrationCallback
+        originalCalibrationCallback = nil
+        captureFrames = nil
 
         for window in windows {
             window.orderOut(nil)

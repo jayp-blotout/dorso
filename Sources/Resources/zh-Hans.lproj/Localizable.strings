@@ -113,6 +113,13 @@
 "calibration.airpods.autoBegin" = "校准将自动开始";
 "calibration.airpods.escToCancel" = "按 {Esc} 取消";
 "calibration.camera.waiting" = "正在等待摄像头…";
+"calibration.lookAtCenter" = "看向屏幕中央";
+"calibration.sitTall" = "坐直，保持你想要的坐姿";
+"calibration.slouch" = "现在像平时那样弯腰驼背";
+"calibration.hint.tapSpaceHold" = "按下 {Space}，然后保持不动一秒";
+"calibration.holdStill" = "保持不动…";
+"calibration.slouchMore" = "看起来和坐直时一样。再驼背一点";
+"calibration.showShoulders" = "向后坐一点或调整屏幕角度，让肩膀进入画面";
 
 // MARK: - Settings Window (SettingsWindow.swift)
 

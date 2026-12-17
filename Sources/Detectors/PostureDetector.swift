@@ -8,6 +8,8 @@ struct PostureReading: Equatable {
     let timestamp: Date
     let isBadPosture: Bool
     let severity: Double  // 0.0 (good) to 1.0 (very bad)
+    /// The main problem when bad, so the warning can say how to fix it.
+    var issue: PostureIssue?
 
     static let good = PostureReading(timestamp: Date(), isBadPosture: false, severity: 0)
 }
@@ -21,10 +23,23 @@ protocol CalibrationData: Codable {
 
 // MARK: - Calibration Samples
 
+/// Which part of calibration a sample was taken in.
+enum CalibrationPhase: String, Equatable {
+    /// Looking at a point on the screen: natural head movement while working.
+    case lookAt
+    /// Sitting up tall: the neutral posture.
+    case sitTall
+    /// Slouching on purpose: what bad posture looks like for this person.
+    case slouch
+}
+
 /// Calibration point captured during camera calibration (face position + optional face width).
 struct CameraCalibrationSample: Equatable {
     let noseY: CGFloat
     let faceWidth: CGFloat?
+    /// Body-relative measurements, when the pose was seen.
+    var metrics: PoseMetrics?
+    var phase: CalibrationPhase = .lookAt
 }
 
 /// Calibration point captured during AirPods calibration (Euler angles in radians).
@@ -49,6 +64,9 @@ struct CameraCalibrationData: CalibrationData, Equatable {
     let cameraID: String
     /// Neutral face width for forward-head (turtle neck) detection
     var neutralFaceWidth: CGFloat = 0.0
+    /// Body-relative baseline; nil for calibrations made before Dorso+ or
+    /// without the shoulders in view, which use the nose-height checks above.
+    var skeleton: SkeletonBaseline?
 
     var isValid: Bool {
         postureRange > 0.01 && !cameraID.isEmpty
@@ -72,7 +90,8 @@ extension CameraCalibrationData {
             badPostureY: profile.badPostureY,
             neutralY: profile.neutralY,
             postureRange: profile.postureRange,
-            cameraID: profile.cameraID
+            cameraID: profile.cameraID,
+            skeleton: profile.skeleton
         )
     }
 }
