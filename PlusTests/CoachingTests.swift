@@ -57,3 +57,19 @@ struct DimWarningTests {
         #expect(try JSONDecoder().decode(WarningMode.self, from: data) == .dim)
     }
 }
+
+@Suite("Stand-up card")
+struct StandUpCardTests {
+    @Test func saysHowLongAndTimesOut() {
+        let message = CoachingMessage.standUp(minutes: 47)
+        #expect(message.hint.contains("47"))
+        #expect(!message.title.hasPrefix("coaching."))
+        #expect(message.autoHideDelay != nil)
+    }
+
+    @Test func warningsStayUntilFixed() {
+        #expect(CoachingMessage.issue(.headDropped).autoHideDelay == nil)
+        #expect(CoachingMessage.away.autoHideDelay == nil)
+        #expect(CoachingMessage.recovered.autoHideDelay != nil)
+    }
+}

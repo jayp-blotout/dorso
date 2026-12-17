@@ -267,3 +267,9 @@
 "coaching.recovered.hint" = "Gran postura";
 "coaching.away.title" = "En pausa mientras no estás";
 "coaching.away.hint" = "Toca el teclado o el trackpad para continuar";
+"coaching.standUp.title" = "Hora de levantarse";
+"coaching.standUp.hint" = "Llevas %d minutos sentado. Un paseo corto reinicia tu postura";
+"settings.standUpReminder" = "Recordatorio para levantarse";
+"settings.standUpReminder.help" = "Me recuerda levantarme tras estar sentado este tiempo. Solo cuenta el tiempo en el escritorio; una pausa de un par de minutos lo reinicia";
+"settings.standUpEvery" = "Recordar cada";
+"settings.standUpEvery.help" = "Cuánto tiempo estás sentado antes del recordatorio";

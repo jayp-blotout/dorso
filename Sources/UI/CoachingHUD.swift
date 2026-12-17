@@ -8,12 +8,24 @@ enum CoachingMessage: Hashable {
     case recovered
     /// Shown while nobody is at the desk.
     case away
+    /// Sat this many minutes without a break.
+    case standUp(minutes: Int)
+
+    /// Confirmations and reminders time out on their own; warnings stay while they apply.
+    var autoHideDelay: TimeInterval? {
+        switch self {
+        case .recovered: return CoachingHUD.recoveredDisplayTime
+        case .standUp: return CoachingHUD.standUpDisplayTime
+        case .issue, .away: return nil
+        }
+    }
 
     var title: String {
         switch self {
         case .issue(let issue): return L("coaching.\(issue.rawValue).title")
         case .recovered: return L("coaching.recovered.title")
         case .away: return L("coaching.away.title")
+        case .standUp: return L("coaching.standUp.title")
         }
     }
 
@@ -22,6 +34,7 @@ enum CoachingMessage: Hashable {
         case .issue(let issue): return L("coaching.\(issue.rawValue).hint")
         case .recovered: return L("coaching.recovered.hint")
         case .away: return L("coaching.away.hint")
+        case .standUp(let minutes): return L("coaching.standUp.hint", minutes)
         }
     }
 
@@ -34,6 +47,7 @@ enum CoachingMessage: Hashable {
         case .issue(.setupChanged): return "camera.viewfinder"
         case .recovered: return "checkmark.circle.fill"
         case .away: return "pause.circle.fill"
+        case .standUp: return "figure.walk"
         }
     }
 
@@ -43,6 +57,7 @@ enum CoachingMessage: Hashable {
         case .issue: return .orange
         case .recovered: return .brandCyan
         case .away: return .secondary
+        case .standUp: return .brandCyan
         }
     }
 }
@@ -107,6 +122,8 @@ final class CoachingHUD {
     static let size = CGSize(width: 440, height: 130)
     /// How long the "that's it" confirmation stays up.
     static let recoveredDisplayTime: TimeInterval = 1.4
+    /// How long a stand-up reminder stays up.
+    static let standUpDisplayTime: TimeInterval = 20
 
     private var panel: NSPanel?
     private let model = CoachingModel()
@@ -141,9 +158,8 @@ final class CoachingHUD {
         guard message != model.message else { return }
         hideTimer?.invalidate()
         hideTimer = nil
-        if message == .recovered {
-            hideTimer = Timer.scheduledTimer(withTimeInterval: Self.recoveredDisplayTime, repeats: false) {
-                [weak self] _ in
+        if let delay = message.autoHideDelay {
+            hideTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
                 MainActor.assumeIsolated { self?.hide() }
             }
         }

@@ -130,7 +130,32 @@ extension SettingsView {
                         appDelegate.nudgeBeforeWarning = newValue
                         appDelegate.saveSettings()
                     }
-                    Spacer().frame(maxWidth: .infinity)
+
+                    CompactToggle(
+                        title: L("settings.standUpReminder"),
+                        helpText: L("settings.standUpReminder.help"),
+                        isOn: $standUpReminderEnabled
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onChange(of: standUpReminderEnabled) { newValue in
+                        appDelegate.standUpReminderEnabled = newValue
+                        appDelegate.saveSettings()
+                    }
+                }
+
+                if standUpReminderEnabled {
+                    CompactSlider(
+                        title: L("settings.standUpEvery"),
+                        helpText: L("settings.standUpEvery.help"),
+                        value: $standUpReminderMinutes,
+                        range: 15...90,
+                        step: 15,
+                        valueLabel: "\(Int(standUpReminderMinutes)) min"
+                    )
+                    .onChange(of: standUpReminderMinutes) { newValue in
+                        appDelegate.standUpReminderMinutes = Int(newValue)
+                        appDelegate.saveSettings()
+                    }
                 }
 
                 HStack(spacing: 0) {

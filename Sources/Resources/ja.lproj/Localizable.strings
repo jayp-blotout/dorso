@@ -267,3 +267,9 @@
 "coaching.recovered.hint" = "いい姿勢です";
 "coaching.away.title" = "離席中のため一時停止中";
 "coaching.away.hint" = "キーボードかトラックパッドに触れると再開します";
+"coaching.standUp.title" = "立ち上がる時間です";
+"coaching.standUp.hint" = "%d分間座りっぱなしです。少し歩くと姿勢がリセットされます";
+"settings.standUpReminder" = "立ち上がりリマインダー";
+"settings.standUpReminder.help" = "この時間座ったら立ち上がるよう知らせます。デスクにいる時間だけを数え、数分の休憩でリセットされます";
+"settings.standUpEvery" = "通知間隔";
+"settings.standUpEvery.help" = "リマインダーまでに座っている時間";

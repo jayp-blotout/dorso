@@ -45,6 +45,7 @@ extension AppDelegate {
             String(describing: newState))
         syncDetectorToState()
         syncUserActivityWatchToState(newState)
+        syncStandUpReminder(to: newState)
         if !newState.isActive {
             // Going away keeps the blur and eases it to the privacy level instead.
             if newState != .paused(.away) { clearBlur() }

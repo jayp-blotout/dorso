@@ -267,3 +267,9 @@
 "coaching.recovered.hint" = "Great posture";
 "coaching.away.title" = "Paused while you're away";
 "coaching.away.hint" = "Touch the keyboard or trackpad to resume";
+"coaching.standUp.title" = "Time to stand up";
+"coaching.standUp.hint" = "You've been sitting for %d minutes. A short walk resets your posture";
+"settings.standUpReminder" = "Stand-up reminder";
+"settings.standUpReminder.help" = "Remind me to stand up after sitting this long. Only time at the desk counts; a break of a couple of minutes resets it";
+"settings.standUpEvery" = "Remind every";
+"settings.standUpEvery.help" = "How long you sit before the reminder";

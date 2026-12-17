@@ -267,3 +267,9 @@
 "coaching.recovered.hint" = "Tolle Haltung";
 "coaching.away.title" = "Pausiert, während Sie weg sind";
 "coaching.away.hint" = "Berühren Sie Tastatur oder Trackpad, um fortzufahren";
+"coaching.standUp.title" = "Zeit aufzustehen";
+"coaching.standUp.hint" = "Sie sitzen seit %d Minuten. Ein kurzer Spaziergang setzt Ihre Haltung zurück";
+"settings.standUpReminder" = "Aufsteh-Erinnerung";
+"settings.standUpReminder.help" = "Erinnert mich ans Aufstehen nach so langem Sitzen. Nur Zeit am Arbeitsplatz zählt; eine Pause von ein paar Minuten setzt sie zurück";
+"settings.standUpEvery" = "Erinnern alle";
+"settings.standUpEvery.help" = "Wie lange Sie sitzen, bevor die Erinnerung kommt";

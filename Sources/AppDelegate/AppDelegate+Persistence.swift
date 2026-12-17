@@ -21,6 +21,8 @@ extension AppDelegate {
         defaults.set(appAppearance.rawValue, forKey: SettingsKeys.appAppearance)
         defaults.set(blurWhenAway, forKey: SettingsKeys.blurWhenAway)
         defaults.set(nudgeBeforeWarning, forKey: SettingsKeys.nudgeBeforeWarning)
+        defaults.set(standUpReminderEnabled, forKey: SettingsKeys.standUpReminderEnabled)
+        defaults.set(standUpReminderMinutes, forKey: SettingsKeys.standUpReminderMinutes)
         defaults.set(showInDock, forKey: SettingsKeys.showInDock)
         defaults.set(pauseOnTheGo, forKey: SettingsKeys.pauseOnTheGo)
         defaults.set(pauseOnBattery, forKey: SettingsKeys.pauseOnBattery)
@@ -119,5 +121,10 @@ extension AppDelegate {
         nudgeBeforeWarning =
             defaults.object(forKey: SettingsKeys.nudgeBeforeWarning) == nil
             || defaults.bool(forKey: SettingsKeys.nudgeBeforeWarning)
+        standUpReminderEnabled =
+            defaults.object(forKey: SettingsKeys.standUpReminderEnabled) == nil
+            || defaults.bool(forKey: SettingsKeys.standUpReminderEnabled)
+        let minutes = defaults.integer(forKey: SettingsKeys.standUpReminderMinutes)
+        standUpReminderMinutes = minutes > 0 ? minutes : 45
     }
 }

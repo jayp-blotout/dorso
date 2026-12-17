@@ -143,6 +143,9 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
         didSet { applyTrackingAction(.setNudgeLead(nudgeBeforeWarning ? Self.nudgeLeadSeconds : 0)) }
     }
     static let nudgeLeadSeconds: TimeInterval = 4
+
+    /// Stand-up reminder state; settings are exposed in AppDelegate+StandUp.
+    var standUp = StandUpReminderState()
     var showInDock = false
     var appAppearance = AppAppearance.auto
     var pauseOnTheGo: Bool {

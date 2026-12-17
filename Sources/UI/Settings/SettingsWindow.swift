@@ -16,6 +16,8 @@ struct SettingsView: View {
     @State var deadZoneSlider: Double
     @State var blurWhenAway: Bool
     @State var nudgeBeforeWarning: Bool
+    @State var standUpReminderEnabled: Bool
+    @State var standUpReminderMinutes: Double
     @State var showInDock: Bool
     @State var pauseOnTheGo: Bool
     @State var pauseOnBattery: Bool
@@ -105,6 +107,8 @@ struct SettingsView: View {
             initialValue: Double(Self.closestIndex(for: Double(profileDeadZone), in: deadZoneValues)))
         _blurWhenAway = State(initialValue: appDelegate.blurWhenAway)
         _nudgeBeforeWarning = State(initialValue: appDelegate.nudgeBeforeWarning)
+        _standUpReminderEnabled = State(initialValue: appDelegate.standUpReminderEnabled)
+        _standUpReminderMinutes = State(initialValue: Double(appDelegate.standUpReminderMinutes))
         _showInDock = State(initialValue: appDelegate.showInDock)
         _pauseOnTheGo = State(initialValue: appDelegate.pauseOnTheGo)
         _pauseOnBattery = State(initialValue: appDelegate.pauseOnBattery)

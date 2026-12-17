@@ -9,6 +9,8 @@ enum SettingsKeys {
     static let appAppearance = "appAppearance"
     static let blurWhenAway = "blurWhenAway"
     static let nudgeBeforeWarning = "nudgeBeforeWarning"
+    static let standUpReminderEnabled = "standUpReminderEnabled"
+    static let standUpReminderMinutes = "standUpReminderMinutes"
     static let showInDock = "showInDock"
     static let pauseOnTheGo = "pauseOnTheGo"
     static let pauseOnBattery = "pauseOnBattery"

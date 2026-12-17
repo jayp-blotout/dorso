@@ -267,3 +267,9 @@
 "coaching.recovered.hint" = "حالت بدن عالی";
 "coaching.away.title" = "تا برگشتن شما متوقف شده";
 "coaching.away.hint" = "برای ادامه، صفحه‌کلید یا ترک‌پد را لمس کنید";
+"coaching.standUp.title" = "وقت بلند شدن است";
+"coaching.standUp.hint" = "%d دقیقه است که نشسته‌اید. یک پیاده‌روی کوتاه حالت بدنتان را تازه می‌کند";
+"settings.standUpReminder" = "یادآور بلند شدن";
+"settings.standUpReminder.help" = "پس از این مدت نشستن، یادآوری می‌کند بلند شوم. فقط زمان پشت میز حساب می‌شود؛ یک استراحت چنددقیقه‌ای آن را صفر می‌کند";
+"settings.standUpEvery" = "یادآوری هر";
+"settings.standUpEvery.help" = "مدت نشستن پیش از یادآوری";

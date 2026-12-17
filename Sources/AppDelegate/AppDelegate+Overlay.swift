@@ -145,8 +145,8 @@ extension AppDelegate {
             message = .issue(issue)
         } else if case .issue = coachingHUD.message {
             message = .recovered
-        } else if coachingHUD.message == .recovered {
-            return  // let the confirmation time out on its own
+        } else if coachingHUD.message?.autoHideDelay != nil {
+            return  // confirmations and reminders time out on their own
         } else {
             message = nil
         }

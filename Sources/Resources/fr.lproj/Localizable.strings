@@ -267,3 +267,9 @@
 "coaching.recovered.hint" = "Belle posture";
 "coaching.away.title" = "En pause pendant votre absence";
 "coaching.away.hint" = "Touchez le clavier ou le trackpad pour reprendre";
+"coaching.standUp.title" = "Il est temps de vous lever";
+"coaching.standUp.hint" = "Vous êtes assis depuis %d minutes. Une courte marche remet votre posture à zéro";
+"settings.standUpReminder" = "Rappel pour se lever";
+"settings.standUpReminder.help" = "Me rappelle de me lever après être resté assis ce temps. Seul le temps au bureau compte ; une pause de quelques minutes le remet à zéro";
+"settings.standUpEvery" = "Rappeler toutes les";
+"settings.standUpEvery.help" = "Durée assise avant le rappel";

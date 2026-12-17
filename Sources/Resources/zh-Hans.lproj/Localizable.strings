@@ -267,3 +267,9 @@
 "coaching.recovered.hint" = "姿势很棒";
 "coaching.away.title" = "你不在时已暂停";
 "coaching.away.hint" = "触碰键盘或触控板即可继续";
+"coaching.standUp.title" = "该站起来活动了";
+"coaching.standUp.hint" = "你已经坐了 %d 分钟。走动一下能让姿势重新调整";
+"settings.standUpReminder" = "站立提醒";
+"settings.standUpReminder.help" = "坐够这么久后提醒我站起来。只计算在桌前的时间；离开几分钟就会重新计时";
+"settings.standUpEvery" = "提醒间隔";
+"settings.standUpEvery.help" = "提醒前你坐着的时长";
