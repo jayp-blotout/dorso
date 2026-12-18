@@ -148,6 +148,8 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
     var standUp = StandUpReminderState()
     /// The guided reset window and when to suggest it; see AppDelegate+GuidedReset.
     var guidedReset = GuidedResetState()
+    /// The Live view window; see AppDelegate+LiveView.
+    var liveView = LiveViewHostState()
     var showInDock = false
     var appAppearance = AppAppearance.auto
     var pauseOnTheGo: Bool {

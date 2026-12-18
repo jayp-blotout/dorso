@@ -303,6 +303,8 @@ struct PostureAnalyzer {
     var setupSuspicionTime: TimeInterval = 60
     /// ...from a nose this far (image heights) from where it sat when calibrating.
     var setupShift = 0.15
+    /// Personal tuning layered over the base limits; nil means base detection, unchanged.
+    var personalLimits: PersonalLimits?
 
     private var smoothed: [PoseMetric: Double] = [:]
     private var smoothedNoseY: Double?
@@ -338,7 +340,7 @@ struct PostureAnalyzer {
         var full: Double
     }
 
-    func thresholds(for metric: PoseMetric) -> Thresholds? {
+    func baseThresholds(for metric: PoseMetric) -> Thresholds? {
         guard let band = baseline.band(metric) else { return nil }
         var gap = metric.defaultSlouchGap
         if let slouched = band.slouched {

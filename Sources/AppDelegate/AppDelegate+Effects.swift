@@ -54,6 +54,9 @@ extension AppDelegate {
 
         case .cancelTimedPauseEnd:
             cancelTimedPauseEnd()
+
+        case .applyPersonalTuning, .persistPersonalTuning:
+            performTuningEffect(intent)
         }
     }
 

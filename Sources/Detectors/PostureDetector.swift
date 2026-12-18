@@ -67,6 +67,8 @@ struct CameraCalibrationData: CalibrationData, Equatable {
     /// Body-relative baseline; nil for calibrations made before Dorso+ or
     /// without the shoulders in view, which use the nose-height checks above.
     var skeleton: SkeletonBaseline?
+    /// Personal tuning for this calibration; nil means none (base detection).
+    var tuning: PersonalTuning?
 
     var isValid: Bool {
         postureRange > 0.01 && !cameraID.isEmpty
@@ -91,7 +93,8 @@ extension CameraCalibrationData {
             neutralY: profile.neutralY,
             postureRange: profile.postureRange,
             cameraID: profile.cameraID,
-            skeleton: profile.skeleton
+            skeleton: profile.skeleton,
+            tuning: profile.tuning
         )
     }
 }

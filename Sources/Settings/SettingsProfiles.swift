@@ -12,6 +12,8 @@ struct ProfileData: Codable, Equatable {
     let cameraID: String
     /// Absent in profiles saved before Dorso+; decodes as nil.
     var skeleton: SkeletonBaseline?
+    /// Absent in profiles saved before personal tuning; decodes as nil. Cleared by recalibrating.
+    var tuning: PersonalTuning?
 }
 
 // MARK: - Settings Profile

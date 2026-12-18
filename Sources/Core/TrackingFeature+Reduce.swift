@@ -19,6 +19,10 @@ extension TrackingFeature {
             .calibrationAuthorizationGranted, .calibrationStartFailed, .runtimeDetectorStartFailed,
             .calibrationCancelled, .calibrationCompleted, .cameraCalibrationChanged, .airPodsCalibrationChanged:
             return reduceCalibration(into: &state, action: action)
+        case .setLiveViewWarningSuppression:
+            return reduceLiveView(into: &state, action: action)
+        case .tuningSampleCaptured, .tuningSampleRemoved, .tuningReset, .tuningEnabledChanged, .tuningResultCleared:
+            return reduceTuning(into: &state, action: action)
         }
     }
 

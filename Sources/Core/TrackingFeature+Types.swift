@@ -21,6 +21,10 @@ extension TrackingFeature {
         case retryCalibration
         case scheduleTimedPauseEnd(Date)
         case cancelTimedPauseEnd
+        /// Points the camera detector's analyzer at new personal tuning
+        case applyPersonalTuning(PersonalTuning?)
+        /// Saves personal tuning on the desk the camera calibration came from
+        case persistPersonalTuning(PersonalTuning?)
     }
 
     struct State: Equatable {
@@ -53,6 +57,10 @@ extension TrackingFeature {
         /// replacing it, so device and power transitions keep running
         /// underneath and decide what tracking resumes into.
         var timedPauseEnd: Date?
+        /// Live view's "Pause warnings while open". Memory only, never persisted.
+        var liveViewSuppressesWarnings = false
+        /// Outcome of the last tuning action, for the Live view.
+        var lastTuningResult: TuningResult?
 
         init(
             appState: AppState = .disabled,
@@ -222,5 +230,11 @@ extension TrackingFeature {
         /// Sent by the end timer with the deadline it was scheduled for, so a
         /// callback from a replaced timer cannot end a newer pause.
         case timedPauseDeadlineReached(Date)
+        case setLiveViewWarningSuppression(Bool)
+        case tuningSampleCaptured(TuningCapture)
+        case tuningSampleRemoved(UUID)
+        case tuningReset
+        case tuningEnabledChanged(Bool)
+        case tuningResultCleared
     }
 }

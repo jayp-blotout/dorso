@@ -73,8 +73,8 @@ class CameraPostureDetector: NSObject, PostureDetector {
 
     private var captureSession: AVCaptureSession?
     private var videoOutput: AVCaptureVideoDataOutput?
-    private let captureQueue = DispatchQueue(label: "dorso.camera.capture")
-    private let sessionQueue = DispatchQueue(label: "dorso.camera.session")
+    let captureQueue = DispatchQueue(label: "dorso.camera.capture")
+    let sessionQueue = DispatchQueue(label: "dorso.camera.session")
     private let runtime: Runtime
 
     var selectedCameraID: String?
@@ -93,7 +93,7 @@ class CameraPostureDetector: NSObject, PostureDetector {
 
     // MARK: - Calibration State
 
-    private var calibrationData: CameraCalibrationData?
+    var calibrationData: CameraCalibrationData?
     private var intensity: CGFloat = 1.0
     private var deadZone: CGFloat = 0.03
 
@@ -111,7 +111,7 @@ class CameraPostureDetector: NSObject, PostureDetector {
     // Reused every frame; Vision requests may be performed repeatedly.
     private let bodyPoseRequest = VNDetectHumanBodyPoseRequest()
     private let faceRequest = VNDetectFaceRectanglesRequest()
-    private var analyzer: PostureAnalyzer?
+    var analyzer: PostureAnalyzer?
     private var stableSince: TimeInterval?
 
     // MARK: - Frame Throttling
@@ -121,22 +121,19 @@ class CameraPostureDetector: NSObject, PostureDetector {
     var baseFrameInterval: TimeInterval = 0.25
     /// Set on the capture queue; see `setBatterySaver`.
     private var batterySaver = false
-    /// Set on the capture queue; see `setFullSpeed`.
-    private var fullSpeedRequested = false
-
-    /// Samples every frame regardless of posture, e.g. to count exercise reps.
-    func setFullSpeed(_ enabled: Bool) {
-        captureQueue.async { self.fullSpeedRequested = enabled }
-    }
+    /// Capture queue only; see `requestFullSpeed` (CameraPostureDetector+LiveView).
+    var fullSpeedReasons: Set<FullSpeedReason> = []
+    /// Live view frame stream, capture session and preview state; thread-safe.
+    let liveHooks = CameraLiveHooks()
     /// The camera in use, so its frame rate can be re-capped when the power source changes.
-    private var activeDevice: AVCaptureDevice?
+    var activeDevice: AVCaptureDevice?
 
     private func frameInterval(at time: TimeInterval) -> TimeInterval {
         SamplingPolicy.interval(
             base: baseFrameInterval,
             onBattery: batterySaver,
             isAway: isAway,
-            needsFullSpeed: !isMonitoring || isCurrentlySlouching || fullSpeedRequested,
+            needsFullSpeed: !isMonitoring || isCurrentlySlouching || !fullSpeedReasons.isEmpty,
             stableFor: stableSince.map { time - $0 }
         )
     }
@@ -146,7 +143,7 @@ class CameraPostureDetector: NSObject, PostureDetector {
         captureQueue.async { self.batterySaver = enabled }
         sessionQueue.async {
             guard let device = self.activeDevice else { return }
-            CameraFrameAnalysis.capFrameRate(of: device, maxRate: SamplingPolicy.cameraFrameRate(onBattery: enabled))
+            self.capFrameRate(device, onBattery: enabled)
         }
     }
 
@@ -245,6 +242,7 @@ class CameraPostureDetector: NSObject, PostureDetector {
         let session = captureSession
         videoOutput?.setSampleBufferDelegate(nil, queue: nil)
         captureSession = nil
+        liveHooks.sessionChanged(nil)
         videoOutput = nil
 
         sessionQueue.async {
@@ -359,10 +357,9 @@ class CameraPostureDetector: NSObject, PostureDetector {
         self.noseYAverage.reset()
         self.isAway = false
 
-        let skeleton = cameraCalibration.skeleton
         let analyzerDeadZone = Double(deadZone)
         captureQueue.async {
-            self.analyzer = skeleton.map { PostureAnalyzer(baseline: $0, deadZone: analyzerDeadZone) }
+            self.analyzer = Self.makeAnalyzer(for: cameraCalibration, deadZone: analyzerDeadZone)
             self.stableSince = nil
             self.noPersonSince = nil
         }
@@ -374,7 +371,7 @@ class CameraPostureDetector: NSObject, PostureDetector {
         self.intensity = intensity
         self.deadZone = deadZone
         let analyzerDeadZone = Double(deadZone)
-        captureQueue.async { self.analyzer?.deadZone = analyzerDeadZone }
+        retuneAnalyzer(deadZone: analyzerDeadZone)
     }
 
 }
@@ -467,6 +464,7 @@ extension CameraPostureDetector {
             os_log(.error, log: log, "Camera session missing during start")
             return
         }
+        liveHooks.sessionChanged(session)
 
         sessionQueue.async { [weak self, session] in
             guard let self else { return }
@@ -546,7 +544,7 @@ extension CameraPostureDetector {
     /// camera setup, and setBatterySaver re-caps afterwards if it changes.
     private func capFrameRateForPower(_ device: AVCaptureDevice) {
         let onBattery = captureQueue.sync { batterySaver }
-        CameraFrameAnalysis.capFrameRate(of: device, maxRate: SamplingPolicy.cameraFrameRate(onBattery: onBattery))
+        capFrameRate(device, onBattery: onBattery)
     }
 
     // MARK: - Frame Processing
@@ -569,13 +567,13 @@ extension CameraPostureDetector {
             faces: faceRequest.results ?? [],
             aspectRatio: height > 0 ? width / height : 4.0 / 3.0
         )
-        handlePose(frame, at: time)
+        liveHooks.publish(frame, reading: handlePose(frame, at: time), at: time)
     }
 
-    private func handlePose(_ frame: PoseFrame, at time: TimeInterval) {
+    private func handlePose(_ frame: PoseFrame, at time: TimeInterval) -> PostureReading? {
         guard frame.isPersonVisible else {
             handleNoPerson(at: time)
-            return
+            return nil
         }
         noPersonSince = nil
         if isAway {
@@ -585,7 +583,7 @@ extension CameraPostureDetector {
 
         let metrics = PoseMetrics(frame: frame)
         // Shoulders but no face (turned away): someone is here, but nothing to measure.
-        guard let noseY = metrics.noseY else { return }
+        guard let noseY = metrics.noseY else { return nil }
         currentNoseY = CGFloat(noseY)
         let faceWidth = metrics.faceWidth.map { CGFloat($0) }
         if let faceWidth { currentFaceWidth = faceWidth }
@@ -596,7 +594,7 @@ extension CameraPostureDetector {
             self.onCalibrationUpdate?(.camera(sample))
         }
 
-        guard isMonitoring, let calibration = calibrationData else { return }
+        guard isMonitoring, let calibration = calibrationData else { return nil }
 
         let reading: PostureReading
         if var analyzer, metrics.headHeight != nil {
@@ -619,6 +617,7 @@ extension CameraPostureDetector {
         DispatchQueue.main.async {
             self.onPostureReading?(reading)
         }
+        return reading
     }
 
     /// Away is time-based so it takes the same time at any sampling rate.
