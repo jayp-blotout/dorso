@@ -132,6 +132,27 @@ final class DeskStore {
         return true
     }
 
+    /// Saves personal tuning on the active desk, only if that desk holds `calibration`
+    /// (a display change or a new desk may have moved the active desk). Mirrors to legacy.
+    @discardableResult
+    func updateActiveTuning(_ tuning: PersonalTuning?, matching calibration: CameraCalibrationData, forKey key: String)
+        -> Bool
+    {
+        var sets = loadSets()
+        guard var set = sets[key], let index = set.desks.firstIndex(where: { $0.id == set.activeDesk?.id }) else {
+            return false
+        }
+        let profile = set.desks[index].profile
+        guard profile.skeleton != nil, profile.skeleton == calibration.skeleton,
+            profile.cameraID == calibration.cameraID
+        else { return false }
+        guard profile.tuning != tuning else { return true }
+        set.desks[index].profile.tuning = tuning
+        sets[key] = set
+        save(sets, mirroringKey: key)
+        return true
+    }
+
     // MARK: - Persistence
 
     /// Only changed setups are re-encoded, so fields from newer builds survive.
