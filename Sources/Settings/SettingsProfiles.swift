@@ -16,6 +16,20 @@ struct ProfileData: Codable, Equatable {
     var tuning: PersonalTuning?
 }
 
+extension ProfileData {
+    /// Synthesized behaviour, except an unreadable `tuning` decodes as nil instead of losing the desk set.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        goodPostureY = try container.decode(CGFloat.self, forKey: .goodPostureY)
+        badPostureY = try container.decode(CGFloat.self, forKey: .badPostureY)
+        neutralY = try container.decode(CGFloat.self, forKey: .neutralY)
+        postureRange = try container.decode(CGFloat.self, forKey: .postureRange)
+        cameraID = try container.decode(String.self, forKey: .cameraID)
+        skeleton = try container.decodeIfPresent(SkeletonBaseline.self, forKey: .skeleton)
+        tuning = (try? container.decodeIfPresent(PersonalTuning.self, forKey: .tuning)) ?? nil
+    }
+}
+
 // MARK: - Settings Profile
 
 struct SettingsProfile: Codable, Identifiable, Equatable {

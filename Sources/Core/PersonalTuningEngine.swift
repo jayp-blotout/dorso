@@ -204,6 +204,9 @@ private struct TuningEvaluator {
     // MARK: - This is fine
 
     private func fine() -> TuningEvaluation {
+        if Engine.isLookingDown(pitchDeviation: deviations.headPitch, baseline: baseline, base: base[.headPitch]) {
+            return unchanged(.refused(.lookingDown))
+        }
         let current = limits(tuning)
         let raised = Engine.tunableOrder.compactMap { metric -> (PoseMetric, Double)? in
             guard let deviation = deviations[metric], let limit = current[metric] else { return nil }
@@ -213,10 +216,12 @@ private struct TuningEvaluator {
         let ratios = raised.compactMap { item in base[item.0].map { (item.0, item.1 / $0.enter) } }
         guard let (metric, _) = ratios.max(by: { $0.1 < $1.1 }) else { return unchanged(.alreadyWithin) }
         let samples = tuning.samples(matching: baseline)
-        for (raisedMetric, floor) in raised {
+        // Every metric's floor counts, not just the raised ones: derive marks any floor ≥ ceiling conflicted.
+        for metric in Engine.tunableOrder {
+            guard let floor = deviations[metric].map({ $0 + Engine.margin(metric) }) else { continue }
             let blocking = samples.first { sample in
-                sample.kind == .shouldWarn && sample.metric == raisedMetric
-                    && (sample.deviations[raisedMetric].map { $0 - Engine.margin(raisedMetric) } ?? .infinity) <= floor
+                sample.kind == .shouldWarn && sample.metric == metric
+                    && (sample.deviations[metric].map { $0 - Engine.margin(metric) } ?? .infinity) <= floor
             }
             if let blocking { return conflict(with: blocking.id) }
         }
@@ -234,6 +239,7 @@ private struct TuningEvaluator {
 
     private func store(_ metric: PoseMetric) -> TuningEvaluation {
         var updated = tuning
+        updated.refusedConflicts = 0
         updated.samples.append(
             TuningSample(
                 id: capture.id, kind: capture.kind, recordedAt: capture.recordedAt, deviations: deviations,

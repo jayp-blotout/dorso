@@ -36,7 +36,8 @@ struct PersonalTuningReducerTests {
         reduce(&second, script)
         #expect(first == second)
         #expect(first.tuning?.samples.map(\.id) == [F.uuid(1), F.uuid(2), F.uuid(4)])
-        #expect(first.tuning?.refusedConflicts == 1)
+        // The conflict on 3 is cleared by storing 4.
+        #expect(first.tuning?.refusedConflicts == 0)
         #expect(first.tuning?.samples.first?.recordedAt == Date(timeIntervalSince1970: 1))
     }
 
@@ -53,6 +54,30 @@ struct PersonalTuningReducerTests {
         let before = state
         reduce(&state, [.tuningSampleRemoved(F.uuid(99))])
         #expect(state == before)
+    }
+
+    @Test func removingASampleClearsTheConflictLockout() {
+        var state = state()
+        reduce(&state, Array(script.prefix(1)))
+        let conflicts = (2...3).map {
+            TrackingFeature.Action.tuningSampleCaptured(F.capture(.isFine, F.pose(drop: 0.1), deadZone: 0.25, id: $0))
+        }
+        reduce(&state, conflicts)
+        #expect(state.tuning?.refusedConflicts == 2)
+        reduce(&state, [.tuningSampleRemoved(F.uuid(1))])
+        #expect(state.tuning?.refusedConflicts == 0)
+        reduce(&state, [.tuningSampleCaptured(F.capture(.isFine, F.pose(drop: 0.13), deadZone: 0.25, id: 4))])
+        guard case .saved = state.lastTuningResult else {
+            Issue.record("unexpected \(String(describing: state.lastTuningResult))")
+            return
+        }
+    }
+
+    @Test func enablingWithoutTuningStoresNothing() {
+        var state = state()
+        reduce(&state, [.tuningEnabledChanged(true)])
+        #expect(state.tuning == nil)
+        #expect(state.cameraCalibration == Self.calibration)
     }
 
     @Test func resetRestoresTheOriginalCalibrationExactly() {
