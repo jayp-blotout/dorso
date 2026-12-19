@@ -327,6 +327,7 @@
 "live.result.saved" = "Saved. %1$@ limit is now %2$@.";
 "live.result.savedStrictest" = "Saved. %1$@ limit is now %2$@, as strict as the camera allows.";
 "live.result.savedLoosest" = "Saved. %1$@ limit is now %2$@, as relaxed as the camera allows.";
+"live.result.savedFineHint" = "If you were just slouching, the warning can stay on briefly until you sit up past the limit.";
 "live.result.alreadyPast" = "Already past your %@ limit. Nothing changed.";
 "live.result.alreadyWithin" = "Already within your limits. Nothing changed.";
 "live.result.same" = "This looks the same as your good posture to the camera. Nothing changed.";

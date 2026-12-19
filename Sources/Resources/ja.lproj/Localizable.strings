@@ -327,6 +327,7 @@
 "live.result.saved" = "保存しました。%1$@の上限は%2$@になりました。";
 "live.result.savedStrictest" = "保存しました。%1$@の上限は%2$@になりました。カメラで可能な最も厳しい値です。";
 "live.result.savedLoosest" = "保存しました。%1$@の上限は%2$@になりました。カメラで可能な最も緩い値です。";
+"live.result.savedFineHint" = "猫背だった場合は、上限を超えて姿勢を正すまで、警告がしばらく表示されたままになることがあります。";
 "live.result.alreadyPast" = "すでに%@の上限を超えています。変更はありません。";
 "live.result.alreadyWithin" = "すでに上限の範囲内です。変更はありません。";
 "live.result.same" = "カメラには良い姿勢と同じに見えます。変更はありません。";

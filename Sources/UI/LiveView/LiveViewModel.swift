@@ -24,7 +24,7 @@ final class LiveViewModel: ObservableObject {
         didSet {
             guard pausesWarnings != oldValue else { return }
             appDelegate?.userDefaults.set(pausesWarnings, forKey: SettingsKeys.liveViewPausesWarnings)
-            if isStarted { appDelegate?.setLiveViewWarningSuppression(pausesWarnings) }
+            if isStarted && !isSuspended { appDelegate?.setLiveViewWarningSuppression(pausesWarnings) }
         }
     }
 
@@ -44,6 +44,10 @@ final class LiveViewModel: ObservableObject {
     }
     private var deviceContext: DeviceContext?
     private var isStarted = false
+    /// Minimized: warnings and camera speed released, hooks kept.
+    private var isSuspended = false
+    /// The kind of the last finished capture, for the saved "This is fine" hint.
+    private var lastCaptureKind: TuningKind?
     private var cancellables = Set<AnyCancellable>()
 
     init(appDelegate: AppDelegate) {
@@ -54,6 +58,10 @@ final class LiveViewModel: ObservableObject {
     var hasSkeleton: Bool { availability == .live(hasSkeleton: true) }
     var canCapture: Bool { hasSkeleton && collector == nil && lastFrame?.metrics != nil }
     var resultText: String? { captureNote ?? snapshot.lastResult.map(LiveViewCopy.result) }
+    var savedHint: String? {
+        captureNote == nil ? LiveViewCopy.savedHint(snapshot.lastResult, kind: lastCaptureKind) : nil
+    }
+    var needsSkeleton: Bool { LiveViewCopy.needsSkeleton(availability, snapshot: snapshot) }
     var suggestsRecalibration: Bool { captureNote == nil && LiveViewCopy.suggestsRecalibration(snapshot.lastResult) }
 
     func display(_ row: LiveMetric) -> LiveMetricDisplay {
@@ -86,6 +94,7 @@ final class LiveViewModel: ObservableObject {
     func stop() {
         guard isStarted else { return }
         isStarted = false
+        isSuspended = false
         cancellables.removeAll()
         collector = nil
         captureProgress = nil
@@ -96,6 +105,23 @@ final class LiveViewModel: ObservableObject {
         detector.onCaptureSessionChange = nil
         detector.setLiveView(false)
         appDelegate.setLiveViewWarningSuppression(false)
+    }
+
+    /// Minimized: warnings back on and the camera back to its power cap; the window stays.
+    func suspend() {
+        guard isStarted, !isSuspended, let appDelegate else { return }
+        isSuspended = true
+        cancelCapture()
+        appDelegate.cameraDetector.setLiveView(false)
+        appDelegate.setLiveViewWarningSuppression(false)
+    }
+
+    /// Restored: re-applies what `start` set, per the checkbox.
+    func resume() {
+        guard isStarted, isSuspended, let appDelegate else { return }
+        isSuspended = false
+        appDelegate.cameraDetector.setLiveView(true)
+        if pausesWarnings { appDelegate.setLiveViewWarningSuppression(true) }
     }
 
     // MARK: - Inputs
@@ -170,6 +196,7 @@ final class LiveViewModel: ObservableObject {
     func capture(_ kind: TuningKind) {
         guard canCapture else { return }
         captureNote = nil
+        lastCaptureKind = nil
         appDelegate?.clearTuningResult()
         collector = LiveSampleCollector(kind: kind)
         captureProgress = 0
@@ -183,6 +210,7 @@ final class LiveViewModel: ObservableObject {
             captureProgress = progress
         case .finished(let median):
             cancelCapture()
+            lastCaptureKind = collector.kind
             appDelegate?.captureTuningSample(collector.kind, metrics: median)
         case .lostPerson:
             cancelCapture()

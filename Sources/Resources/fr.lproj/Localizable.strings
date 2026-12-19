@@ -327,6 +327,7 @@
 "live.result.saved" = "Enregistré. La limite %1$@ est maintenant de %2$@.";
 "live.result.savedStrictest" = "Enregistré. La limite %1$@ est maintenant de %2$@, aussi stricte que la caméra le permet.";
 "live.result.savedLoosest" = "Enregistré. La limite %1$@ est maintenant de %2$@, aussi souple que la caméra le permet.";
+"live.result.savedFineHint" = "Si vous étiez avachi, l'alerte peut rester affichée un instant jusqu'à ce que vous vous redressiez au-delà de la limite.";
 "live.result.alreadyPast" = "Déjà au-delà de votre limite %@. Rien n'a changé.";
 "live.result.alreadyWithin" = "Déjà dans vos limites. Rien n'a changé.";
 "live.result.same" = "Pour la caméra, cela ressemble à votre bonne posture. Rien n'a changé.";

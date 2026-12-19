@@ -43,7 +43,12 @@ extension CameraPostureDetector {
     /// Every frame-rate cap goes through here, so a power change or camera restart keeps the preview smooth.
     func capFrameRate(_ device: AVCaptureDevice, onBattery: Bool) {
         liveHooks.lastOnBattery = onBattery
-        let rate = SamplingPolicy.cameraFrameRate(onBattery: onBattery, previewing: liveHooks.isPreviewing)
+        let previewing = liveHooks.isPreviewing
+        var rate = SamplingPolicy.cameraFrameRate(onBattery: onBattery, previewing: previewing)
+        // A camera topping out below the preview rate would otherwise match no range and keep the power cap.
+        if previewing, let top = device.activeFormat.videoSupportedFrameRateRanges.map(\.maxFrameRate).max() {
+            rate = min(rate, top)
+        }
         CameraFrameAnalysis.capFrameRate(of: device, maxRate: rate)
     }
 }

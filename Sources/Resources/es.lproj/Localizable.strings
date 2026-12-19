@@ -327,6 +327,7 @@
 "live.result.saved" = "Guardado. El límite de %1$@ ahora es %2$@.";
 "live.result.savedStrictest" = "Guardado. El límite de %1$@ ahora es %2$@, tan estricto como permite la cámara.";
 "live.result.savedLoosest" = "Guardado. El límite de %1$@ ahora es %2$@, tan flexible como permite la cámara.";
+"live.result.savedFineHint" = "Si estabas encorvado, el aviso puede seguir un momento hasta que te enderezcas más allá del límite.";
 "live.result.alreadyPast" = "Ya superas tu límite de %@. No se cambió nada.";
 "live.result.alreadyWithin" = "Ya estás dentro de tus límites. No se cambió nada.";
 "live.result.same" = "Para la cámara, esto se ve igual que tu buena postura. No se cambió nada.";

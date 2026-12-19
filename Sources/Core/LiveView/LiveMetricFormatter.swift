@@ -19,8 +19,8 @@ struct LiveMetricDisplay: Equatable {
     var isTuned: Bool
 }
 
-/// Turns ratios into % change from the calibrated neutral and radians into
-/// degrees. The limit sits at `tickPosition` of the bar.
+/// Turns ratios into percentage points of the metric's normalizing span away from
+/// the calibrated neutral, and radians into degrees. The limit sits at `tickPosition` of the bar.
 enum LiveMetricFormatter {
     static let tickPosition = 0.7
     static let amberRatio = 0.6
@@ -58,7 +58,7 @@ enum LiveMetricFormatter {
         return .normal
     }
 
-    /// A limit or deviation in the metric's unit: degrees for shoulder tilt, % otherwise.
+    /// A limit or deviation: degrees for shoulder tilt, else percentage points of the normalizing span.
     static func format(_ amount: Double, metric: PoseMetric, signed: Bool, locale: Locale = .current) -> String {
         if metric == .shoulderTilt {
             return degrees(abs(amount), digits: signed ? 1 : 0, locale: locale)

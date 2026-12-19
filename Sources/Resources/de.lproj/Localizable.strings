@@ -327,6 +327,7 @@
 "live.result.saved" = "Gespeichert. Grenzwert für %1$@ ist jetzt %2$@.";
 "live.result.savedStrictest" = "Gespeichert. Grenzwert für %1$@ ist jetzt %2$@, so streng, wie die Kamera es zulässt.";
 "live.result.savedLoosest" = "Gespeichert. Grenzwert für %1$@ ist jetzt %2$@, so locker, wie die Kamera es zulässt.";
+"live.result.savedFineHint" = "Wenn Sie gerade krumm saßen, kann die Warnung kurz bestehen bleiben, bis Sie sich über den Grenzwert hinaus aufrichten.";
 "live.result.alreadyPast" = "Schon jenseits Ihres Grenzwerts für %@. Nichts geändert.";
 "live.result.alreadyWithin" = "Schon innerhalb Ihrer Grenzwerte. Nichts geändert.";
 "live.result.same" = "Für die Kamera sieht das genauso aus wie Ihre gute Haltung. Nichts geändert.";

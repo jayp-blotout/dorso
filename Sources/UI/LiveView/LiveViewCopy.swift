@@ -56,6 +56,17 @@ enum LiveViewCopy {
         }
     }
 
+    /// After a saved "This is fine": hysteresis can hold a current warning until they sit up past the limit.
+    static func savedHint(_ result: TuningResult?, kind: TuningKind?) -> String? {
+        guard kind == .isFine, case .saved = result else { return nil }
+        return L("live.result.savedFineHint")
+    }
+
+    /// Fine-tune's recalibrate block: only when the calibration truly has no skeleton.
+    static func needsSkeleton(_ availability: LiveViewAvailability, snapshot: TuningSnapshot) -> Bool {
+        availability == .live(hasSkeleton: false) || !snapshot.hasSkeleton
+    }
+
     static func suggestsRecalibration(_ result: TuningResult?) -> Bool {
         if case .recalibrateSuggested = result { return true }
         return false

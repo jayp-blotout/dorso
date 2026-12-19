@@ -327,6 +327,7 @@
 "live.result.saved" = "已保存。%1$@上限现在为 %2$@。";
 "live.result.savedStrictest" = "已保存。%1$@上限现在为 %2$@，已是摄像头允许的最严格值。";
 "live.result.savedLoosest" = "已保存。%1$@上限现在为 %2$@，已是摄像头允许的最宽松值。";
+"live.result.savedFineHint" = "如果你刚才在驼背，警告可能会短暂保持，直到你坐直超过上限。";
 "live.result.alreadyPast" = "已超出你的%@上限。未做任何更改。";
 "live.result.alreadyWithin" = "已在你的上限范围内。未做任何更改。";
 "live.result.same" = "在摄像头看来，这与你的良好姿势相同。未做任何更改。";

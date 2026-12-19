@@ -7,17 +7,17 @@ struct LiveFineTuneSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             LiveSectionHeader(title: L("live.fineTune"), subtitle: L("live.fineTune.sub"))
-            if model.hasSkeleton {
-                buttons
-                status
-                samples
-                reset
-            } else {
+            if model.needsSkeleton {
                 Text(L("live.noSkeleton"))
                     .font(.system(size: 12))
                     .foregroundColor(.secondary)
                 LiveBrandButton(title: L("live.recalibrate.button")) { model.recalibrate() }
                     .fixedSize()
+            } else {
+                buttons
+                status
+                samples
+                reset
             }
         }
     }
@@ -43,6 +43,12 @@ struct LiveFineTuneSection: View {
                 Text(text)
                     .font(.system(size: 12))
                     .fixedSize(horizontal: false, vertical: true)
+                if let hint = model.savedHint {
+                    Text(hint)
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if model.suggestsRecalibration {
                     LiveBrandButton(title: L("live.recalibrate.button")) { model.recalibrate() }
                         .fixedSize()

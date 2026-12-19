@@ -197,6 +197,28 @@ struct LiveViewCopyTests {
         #expect(LiveViewCopy.suggestsRecalibration(.alreadyWithin) == false)
     }
 
+    @Test func savedHintOnlyAfterSavedFine() {
+        let saved = TuningResult.saved(metric: .headForward, old: 0.08, new: 0.1, clamped: false)
+        #expect(LiveViewCopy.savedHint(saved, kind: .isFine).map { !$0.hasPrefix("live.") } == true)
+        #expect(LiveViewCopy.savedHint(saved, kind: .shouldWarn) == nil)
+        #expect(LiveViewCopy.savedHint(.alreadyWithin, kind: .isFine) == nil)
+        #expect(LiveViewCopy.savedHint(saved, kind: nil) == nil)
+    }
+
+    @Test func recalibrateBlockOnlyWithoutSkeleton() {
+        let calibrated = baseSnapshot()
+        let bare = TuningSnapshot(baseline: nil, limits: [:], samples: [], isEnabled: true, lastResult: nil)
+        let others: [LiveViewAvailability] = [
+            .startingCamera, .paused(.away), .paused(.timed), .disabled, .calibrating, .airPods,
+            .live(hasSkeleton: true),
+        ]
+        for availability in others {
+            #expect(!LiveViewCopy.needsSkeleton(availability, snapshot: calibrated))
+        }
+        #expect(LiveViewCopy.needsSkeleton(.live(hasSkeleton: false), snapshot: calibrated))
+        #expect(LiveViewCopy.needsSkeleton(.paused(.away), snapshot: bare))
+    }
+
     @Test func metricNamesResolve() {
         for row in LiveMetric.allCases {
             #expect(!LiveViewCopy.name(row).hasPrefix("live."))

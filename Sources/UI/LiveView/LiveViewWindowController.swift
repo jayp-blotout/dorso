@@ -34,6 +34,14 @@ final class LiveViewWindowController: NSWindowController, NSWindowDelegate {
         nil
     }
 
+    func windowDidMiniaturize(_ notification: Notification) {
+        model.suspend()
+    }
+
+    func windowDidDeminiaturize(_ notification: Notification) {
+        model.resume()
+    }
+
     func windowWillClose(_ notification: Notification) {
         model.stop()
         // Tears down the preview view, which detaches its layer from the session.
