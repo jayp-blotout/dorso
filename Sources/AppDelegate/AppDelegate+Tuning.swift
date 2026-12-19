@@ -20,8 +20,10 @@ extension AppDelegate {
         switch intent {
         case .applyPersonalTuning(let tuning):
             cameraDetector.setPersonalTuning(tuning)
-        case .persistPersonalTuning:
-            break  // STUB (Builder T): DeskStore.updateActiveTuning, guarded per D9
+        case .persistPersonalTuning(let tuning):
+            // The store already holds the tuned calibration; only its own desk is written.
+            guard let calibration = cameraCalibration else { return }
+            deskStore.updateActiveTuning(tuning, matching: calibration, forKey: DisplayMonitor.getCurrentConfigKey())
         default:
             break
         }
