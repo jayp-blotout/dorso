@@ -35,6 +35,8 @@ enum SettingsKeys {
     static let preferredSource = "preferredSource"
     static let autoReturnEnabled = "autoReturnEnabled"
     static let airPodsCalibration = "airPodsCalibration"
+    /// Live view's "Pause warnings while open" checkbox (the pause itself is never persisted).
+    static let liveViewPausesWarnings = "liveViewPausesWarnings"
 
     // Legacy keys (migrated on load)
     static let legacyAirPodsProfile = "airPodsProfile"

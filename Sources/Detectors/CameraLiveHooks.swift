@@ -13,6 +13,7 @@ final class CameraLiveHooks: @unchecked Sendable {
     private var frameHandler: ((LiveFrame) -> Void)?
     private var sessionHandler: ((AVCaptureSession?) -> Void)?
     private var previewing = false
+    private var onBattery = false
     private weak var session: AVCaptureSession?
 
     private func locked<T>(_ body: () -> T) -> T {
@@ -34,6 +35,12 @@ final class CameraLiveHooks: @unchecked Sendable {
     var isPreviewing: Bool {
         get { locked { previewing } }
         set { locked { previewing = newValue } }
+    }
+
+    /// The power state of the last frame-rate cap, so opening the Live view can restore it on close.
+    var lastOnBattery: Bool {
+        get { locked { onBattery } }
+        set { locked { onBattery = newValue } }
     }
 
     /// The running capture session, for a preview opened after it started.

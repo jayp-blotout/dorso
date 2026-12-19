@@ -26,6 +26,7 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
     var onSelectDesk: ((String) -> Void)?
     var onManageDesks: (() -> Void)?
     var onShowAnalytics: (() -> Void)?
+    var onShowLiveView: (() -> Void)?
     var onStartReset: (() -> Void)?
     var onOpenSettings: (() -> Void)?
     var onOpenSupport: (() -> Void)?
@@ -99,25 +100,7 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
 
         menu.addItem(NSMenuItem.separator())
 
-        // Support
-        let supportItem = NSMenuItem(title: L("menu.support"), action: #selector(handleOpenSupport), keyEquivalent: "")
-        supportItem.target = self
-        supportItem.image = NSImage(systemSymbolName: "heart", accessibilityDescription: L("menu.support"))
-        menu.addItem(supportItem)
-
-        // Analytics
-        let statsItem = NSMenuItem(
-            title: L("menu.analytics"), action: #selector(handleShowAnalytics), keyEquivalent: "a")
-        statsItem.target = self
-        statsItem.image = NSImage(systemSymbolName: "chart.bar.xaxis", accessibilityDescription: L("menu.analytics"))
-        menu.addItem(statsItem)
-
-        // Settings
-        let settingsItem = NSMenuItem(
-            title: L("menu.settings"), action: #selector(handleOpenSettings), keyEquivalent: ",")
-        settingsItem.target = self
-        settingsItem.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: L("menu.settings"))
-        menu.addItem(settingsItem)
+        addWindowItems(to: menu)
 
         #if !APP_STORE
             // Check for Updates (direct-distribution builds only; the App Store
@@ -138,6 +121,36 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
         menu.addItem(quitItem)
 
         return menu
+    }
+
+    /// Support, Analytics, Live view and Settings.
+    private func addWindowItems(to menu: NSMenu) {
+        // Support
+        let supportItem = NSMenuItem(title: L("menu.support"), action: #selector(handleOpenSupport), keyEquivalent: "")
+        supportItem.target = self
+        supportItem.image = NSImage(systemSymbolName: "heart", accessibilityDescription: L("menu.support"))
+        menu.addItem(supportItem)
+
+        // Analytics
+        let statsItem = NSMenuItem(
+            title: L("menu.analytics"), action: #selector(handleShowAnalytics), keyEquivalent: "a")
+        statsItem.target = self
+        statsItem.image = NSImage(systemSymbolName: "chart.bar.xaxis", accessibilityDescription: L("menu.analytics"))
+        menu.addItem(statsItem)
+
+        // Live view
+        let liveItem = NSMenuItem(
+            title: L("menu.liveView"), action: #selector(handleShowLiveView), keyEquivalent: "l")
+        liveItem.target = self
+        liveItem.image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: L("menu.liveView"))
+        menu.addItem(liveItem)
+
+        // Settings
+        let settingsItem = NSMenuItem(
+            title: L("menu.settings"), action: #selector(handleOpenSettings), keyEquivalent: ",")
+        settingsItem.target = self
+        settingsItem.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: L("menu.settings"))
+        menu.addItem(settingsItem)
     }
 
     private func makePauseSubmenu() -> NSMenu {
@@ -266,6 +279,10 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
 
     @objc private func handleShowAnalytics() {
         onShowAnalytics?()
+    }
+
+    @objc private func handleShowLiveView() {
+        onShowLiveView?()
     }
 
     @objc private func handleOpenSettings() {

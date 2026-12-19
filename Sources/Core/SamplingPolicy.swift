@@ -37,4 +37,11 @@ enum SamplingPolicy {
     static func cameraFrameRate(onBattery: Bool) -> Double {
         1 / (activeInterval * (onBattery ? batteryFactor : 1))
     }
+
+    /// Smooth video while the Live view shows the feed; Vision still samples at `interval`.
+    static let previewFrameRate: Double = 30
+
+    static func cameraFrameRate(onBattery: Bool, previewing: Bool) -> Double {
+        previewing ? previewFrameRate : cameraFrameRate(onBattery: onBattery)
+    }
 }

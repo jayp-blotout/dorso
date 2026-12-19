@@ -65,22 +65,28 @@ extension TrackingFeature {
         )
         state.monitoringState = result.newState
 
-        var intents: [EffectIntent] = []
-        for effect in result.effects {
+        let intents = Self.intents(
+            for: result.effects, hasElapsed: actualElapsed != nil, suppressed: state.liveViewSuppressesWarnings)
+        return perform(intents)
+    }
+
+    /// Engine effects as runtime intents. Deliberate test slouches in the Live view
+    /// ("Pause warnings while open") never count toward analytics or slouch events.
+    static func intents(
+        for effects: [PostureEngineEffect], hasElapsed: Bool, suppressed: Bool
+    ) -> [EffectIntent] {
+        effects.compactMap { effect in
             switch effect {
             case .trackAnalytics(let interval, let isSlouching):
-                if actualElapsed != nil {
-                    intents.append(.trackAnalytics(interval: interval, isSlouching: isSlouching))
-                }
+                return hasElapsed && !suppressed ? .trackAnalytics(interval: interval, isSlouching: isSlouching) : nil
             case .recordSlouchEvent:
-                intents.append(.recordSlouchEvent)
+                return suppressed ? nil : .recordSlouchEvent
             case .updateUI:
-                intents.append(.syncUI)
+                return .syncUI
             case .updateBlur:
-                intents.append(.updateBlur)
+                return .updateBlur
             }
         }
-        return perform(intents)
     }
 
     private func awayStateChanged(_ state: inout State, _ isAway: Bool) -> Effect<Action> {

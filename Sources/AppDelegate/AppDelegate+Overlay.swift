@@ -97,7 +97,9 @@ extension AppDelegate {
         // except the away pause, which can hide the screen while nobody is there.
         let appState = trackingStore.withState { $0.effectiveAppState }
         // A guided reset in progress is posture work: no warnings over it.
-        let isActive = appState.isActive && guidedReset.controller == nil
+        // So is the Live view with "Pause warnings while open".
+        let suppressed = trackingStore.withState { $0.liveViewSuppressesWarnings }
+        let isActive = appState.isActive && guidedReset.controller == nil && !suppressed
         let isAwayPause = appState == .paused(.away)
         let privacyBlur: Double = blurWhenAway && (isAwayPause || (isActive && isCurrentlyAway)) ? 1 : 0
         let postureIntensity = isActive ? Double(postureWarningIntensity) : 0

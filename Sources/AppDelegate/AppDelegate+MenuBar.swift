@@ -58,6 +58,11 @@ extension AppDelegate {
                 self?.showAnalytics()
             }
         }
+        menuBarManager.onShowLiveView = { [weak self] in
+            Task { @MainActor in
+                self?.showLiveView()
+            }
+        }
         menuBarManager.onOpenSettings = { [weak self] in
             Task { @MainActor in
                 self?.openSettings()

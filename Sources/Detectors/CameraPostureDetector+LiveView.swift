@@ -30,13 +30,20 @@ extension CameraPostureDetector {
         requestFullSpeed(.guidedReset, enabled)
     }
 
-    /// STUB (Builder L): also set `liveHooks.isPreviewing` and re-cap `activeDevice` on `sessionQueue`.
+    /// Live view open: every frame analyzed, preview-rate video; closed: back to the power cap.
     func setLiveView(_ active: Bool) {
+        liveHooks.isPreviewing = active
         requestFullSpeed(.liveView, active)
+        sessionQueue.async {
+            guard let device = self.activeDevice else { return }
+            self.capFrameRate(device, onBattery: self.liveHooks.lastOnBattery)
+        }
     }
 
-    /// Every frame-rate cap goes through here. STUB (Builder L): use the preview rate while previewing.
+    /// Every frame-rate cap goes through here, so a power change or camera restart keeps the preview smooth.
     func capFrameRate(_ device: AVCaptureDevice, onBattery: Bool) {
-        CameraFrameAnalysis.capFrameRate(of: device, maxRate: SamplingPolicy.cameraFrameRate(onBattery: onBattery))
+        liveHooks.lastOnBattery = onBattery
+        let rate = SamplingPolicy.cameraFrameRate(onBattery: onBattery, previewing: liveHooks.isPreviewing)
+        CameraFrameAnalysis.capFrameRate(of: device, maxRate: rate)
     }
 }
