@@ -14,6 +14,7 @@ extension TrackingFeature {
         case .tuningSampleRemoved(let id):
             guard var tuning = state.tuning, tuning.samples.contains(where: { $0.id == id }) else { return .none }
             tuning.samples.removeAll { $0.id == id }
+            tuning.refusedConflicts = 0
             state.lastTuningResult = .sampleRemoved
             return applyTuning(&state, tuning)
         case .tuningReset:
@@ -21,7 +22,7 @@ extension TrackingFeature {
             state.lastTuningResult = .reset
             return applyTuning(&state, nil)
         case .tuningEnabledChanged(let enabled):
-            guard state.cameraCalibration != nil else { return .none }
+            guard state.cameraCalibration != nil, state.tuning != nil || !enabled else { return .none }
             var tuning = state.tuning ?? PersonalTuning()
             tuning.isEnabled = enabled
             return applyTuning(&state, tuning)

@@ -66,6 +66,15 @@ struct PersonalTuningCodableTests {
         #expect(profile.tuning?.refusedConflicts == 0)
     }
 
+    @Test func malformedTuningDecodesAsNilNotTheProfile() throws {
+        for value in ["7", "\"x\"", "[1]"] {
+            let profile = try decode(
+                ProfileData.self, String(Self.oldProfileJSON.dropLast()) + #","tuning":\#(value)}"#)
+            #expect(profile.tuning == nil)
+            #expect(profile.skeleton == F.standard)
+        }
+    }
+
     @Test func missingOrMalformedFieldsDefault() throws {
         #expect(try decode(PersonalTuning.self, "{}") == PersonalTuning())
         let malformed = try decode(PersonalTuning.self, #"{"isEnabled":"yes","samples":7,"refusedConflicts":2}"#)

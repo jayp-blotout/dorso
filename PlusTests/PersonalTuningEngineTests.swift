@@ -189,6 +189,27 @@ struct PersonalTuningEvaluationTests {
         #expect(warn.result == .conflict(with: F.uuid(1)))
     }
 
+    @Test func fineConflictsOnAMetricItDoesNotRaise() {
+        // headForward warn clamps its ceiling to the lower bound; the fine floor on it still meets that ceiling.
+        let warn = evaluate(.shouldWarn, F.pose(forward: 0.045), deadZone: 0.03)
+        let fine = evaluate(.isFine, F.pose(drop: 0.08, forward: 0.025), tuning: warn.tuning, deadZone: 0.03, id: 2)
+        #expect(fine.result == .conflict(with: F.uuid(1)))
+        #expect(fine.tuning?.samples.count == 1)
+        #expect(fine.tuning?.refusedConflicts == 1)
+    }
+
+    @Test func fineWhileLookingDownIsRefused() {
+        let result = evaluate(.isFine, F.pose(drop: 0.1, pitch: 0.4))
+        #expect(result.result == .refused(.lookingDown))
+        #expect(result.tuning == nil)
+    }
+
+    @Test func storingASampleClearsRefusedConflicts() {
+        let tuning = PersonalTuning(refusedConflicts: 1)
+        let result = evaluate(.shouldWarn, F.pose(drop: 0.09), tuning: tuning)
+        #expect(result.tuning?.refusedConflicts == 0)
+    }
+
     @Test func manyConflictsSuggestsRecalibrating() {
         let tuning = PersonalTuning(refusedConflicts: 2)
         #expect(
